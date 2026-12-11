@@ -67,7 +67,7 @@ input:focus,select:focus{border-color:var(--acc);box-shadow:0 0 0 3px #7c5cff44}
 #dmsg{font-weight:600;line-height:1.5}
 .dbt{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;background:#1b1f3a;color:#fff;padding:10px 16px;border-radius:14px;z-index:120;max-width:90%;font-size:.9rem;box-shadow:0 10px 30px -10px #000a}
-.mealbox{padding:12px;margin-bottom:12px;display:flex;justify-content:space-around;text-align:center}.mealbox small{display:block;color:var(--mut);font-size:.8rem}.mealbox b{font-size:1.1rem}.sub{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:10px}
+.gi{cursor:pointer}.gic{font-size:1.7rem;width:42px;text-align:center;flex:none}.chip{background:var(--soft);padding:2px 10px;border-radius:12px;font-size:.78rem;color:var(--inc);margin-left:6px}.gi .track{height:8px;margin:6px 0 0}.mealbox{padding:12px;margin-bottom:12px;display:flex;justify-content:space-around;text-align:center}.mealbox small{display:block;color:var(--mut);font-size:.8rem}.mealbox b{font-size:1.1rem}.sub{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:10px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 .wrap{padding-bottom:96px}
@@ -188,22 +188,37 @@ input:focus,select:focus{border-color:var(--acc);box-shadow:0 0 0 3px #7c5cff44}
   <div class="glass list" id="list"></div>
   </div>
   <div id="svp" class="hide">
-    <div class="glass svt"><small>মূল ব্যালেন্স (সেভিংসে নেওয়ার মতো)</small><b id="svmain">৳০</b></div>
-    <div class="glass svt"><small>মোট সেভিংস</small><b id="svtot">৳০</b></div>
-    <div class="accs" id="svaccs"></div>
-    <div class="glass form">
-      <div class="seg" id="svseg"><button class="inc on" data-t="deposit">+ সেভিংসে নিন</button><button class="exp" data-t="withdraw">− সেভিংস থেকে তুলুন</button></div>
-      <select id="sva"></select>
-      <small class="fl" id="svmalb"></small>
-      <select id="svma"></select>
-      <input id="svamt" type="number" inputmode="decimal" min="0.01" step="any" placeholder="টাকার পরিমাণ">
-      <input id="svnote" type="text" placeholder="বিবরণ (ঐচ্ছিক)">
-      <input id="svdate" type="date">
-      <div class="msg" id="svmsg"></div>
-      <button class="go" id="svsave">যোগ করুন</button>
+    <div class="glass mem hide" id="gform">
+      <h3 id="gtitle">নতুন সেভিংস খুলুন</h3>
+      <input id="gname" placeholder="সেভিংসের নাম (যেমন: ল্যাপটপ কেনা)">
+      <div class="icons" id="gicons"></div>
+      <input id="gtarget" type="number" inputmode="decimal" min="0" step="any" placeholder="লক্ষ্য টাকা (ঐচ্ছিক)">
+      <div class="msg" id="gmsg"></div>
+      <button class="go" id="gsave">সেভিংস খুলুন</button>
     </div>
-    <div class="row"><select id="svf"></select></div>
-    <div class="glass list" id="svlist"></div>
+    <div id="svlist1">
+      <div class="glass svt"><small>মূল ব্যালেন্স (সেভিংসে নেওয়ার মতো)</small><b id="svmain">৳০</b></div>
+      <div class="glass svt"><small>মোট সেভিংস <span class="chip" id="svcnt"></span></small><b id="svtot">৳০</b></div>
+      <div class="sech"><h3>আমার সেভিংস</h3><button class="out" id="gadd">＋ নতুন সেভিংস</button></div>
+      <div class="glass list" id="glist"></div>
+    </div>
+    <div id="svgoal" class="hide">
+      <div class="glass svt"><div id="ghi" style="font-size:2.2rem"></div><small id="ghn"></small><b id="ghb">৳০</b><small id="ght"></small><div class="track" style="margin:10px 0 0"><i id="ghbar"></i></div></div>
+      <div class="sech"><h3>টাকা কোথায় আছে</h3><div style="display:flex;gap:8px"><button class="out" id="gedit">✎ সম্পাদনা</button><button class="out" id="gdel">🗑</button></div></div>
+      <div class="accs" id="svaccs"></div>
+      <div class="glass form">
+        <div class="seg" id="svseg"><button class="inc on" data-t="deposit">+ টাকা জমা</button><button class="exp" data-t="withdraw">− উত্তোলন</button></div>
+        <small class="fl" id="svsalb"></small><select id="sva"></select>
+        <small class="fl" id="svmalb"></small><select id="svma"></select>
+        <input id="svamt" type="number" inputmode="decimal" min="0.01" step="any" placeholder="টাকার পরিমাণ">
+        <input id="svnote" type="text" placeholder="বিবরণ (ঐচ্ছিক)">
+        <input id="svdate" type="date">
+        <div class="msg" id="svmsg"></div>
+        <button class="go" id="svsave">সেভিংসে জমা করুন</button>
+      </div>
+      <div class="sech"><h3>লেনদেনের তালিকা</h3></div>
+      <div class="glass list" id="svlist"></div>
+    </div>
   </div>
   <div id="ovp" class="hide">
     <div class="glass svt"><small>সব মিলিয়ে মোট টাকা আছে</small><b id="ovtot">৳০</b></div>
@@ -638,14 +653,22 @@ $('lset').onclick=async()=>{
   load();
 };
 
-/* Savings (separate section) */
+/* Savings: many goals (named by the user) */
 const ACC=['হাতে (ক্যাশ)','বিকাশ','নগদ','রকেট','ব্যাংক','ডিপিএস/এফডিআর','অন্যান্য'];
 const CASH='হাতে (ক্যাশ)';
-let sav=[],svType='deposit',svEdit=null,custom=[];
+const GICONS=['🎯','💻','🚨','🏠','📱','🎓','✈️','💍','🚗','🏥','🎁','🌾'];
+let sav=[],goals=[],svGoal=null,svType='deposit',svEdit=null,custom=[],gIco=GICONS[0],gEdit=null;
 try{custom=JSON.parse(localStorage.getItem('hc:svc')||'[]')}catch(e){}
 $('svdate').value=today();
 const accList=()=>[...new Set([...ACC,...custom,...sav.map(r=>r.account)])];
-const balOf=a=>sav.reduce((t,r)=>r.account===a?t+(r.type==='deposit'?+r.amount:-r.amount):t,0);
+const gid=r=>r.goal_id==null?'gen':r.goal_id;
+const goalList=()=>{
+  const a=goals.map(g=>({id:g.id,name:g.name,icon:g.icon||'🎯',target:g.target==null?null:+g.target}));
+  if(sav.some(r=>r.goal_id==null))a.push({id:'gen',name:'সাধারণ সেভিংস',icon:'🏦',target:null});
+  return a;
+};
+const gBal=id=>sav.reduce((t,r)=>gid(r)===id?t+(r.type==='deposit'?+r.amount:-r.amount):t,0);
+const gPlaceBal=(id,p)=>sav.reduce((t,r)=>gid(r)===id&&r.account===p?t+(r.type==='deposit'?+r.amount:-r.amount):t,0);
 const mainOf=r=>r.main_account||(['হাতে (ক্যাশ)','বিকাশ','নগদ','রকেট','ব্যাংক'].includes(r.account)?r.account:CASH);
 const svFlow=()=>sav.reduce((t,r)=>t+(r.type==='withdraw'?+r.amount:-r.amount),0);
 function monthlyNet(){let n=0;ovRows.forEach(r=>{if(r.sec==='monthly')n+=+r.inc-+r.exp});return n}
@@ -655,65 +678,118 @@ async function loadSav(){
   let c=null;
   try{c=JSON.parse(localStorage.getItem('hc:sav')||'null')}catch(e){}
   try{const o=JSON.parse(localStorage.getItem('hc:ov')||'null');if(o)ovRows=o.rows}catch(e){}
-  if(c){sav=c;renderSav()}else{sav=[];renderSav();emptyMsg($('svlist'),'লোড হচ্ছে…')}
-  const [r1,ov]=await Promise.all([
+  if(c&&!Array.isArray(c)){sav=c.sav||[];goals=c.goals||[]}else{sav=[];goals=[]}
+  renderSav();
+  const [r1,r2,ov]=await Promise.all([
     db.from('savings').select('*').order('entry_date',{ascending:false}).order('id',{ascending:false}),
+    db.from('saving_goals').select('*').order('id'),
     fetchOv().catch(()=>null)
   ]);
   if(section!=='savings')return;
-  if(r1.error){if(!c)emptyMsg($('svlist'),'ডেটা আনা যায়নি: '+r1.error.message);return}
-  sav=r1.data;if(ov)ovRows=ov;renderSav();
-  try{localStorage.setItem('hc:sav',JSON.stringify(sav));if(ov)localStorage.setItem('hc:ov',JSON.stringify({rows:ovRows,sav}))}catch(e){}
+  if(r1.error){toast('সেভিংস আনা যায়নি: '+r1.error.message);return}
+  if(r2.error)toast('সেভিংসের তালিকা আনা যায়নি: '+r2.error.message+' (Supabase-এ SQL চালিয়েছেন কি?)');
+  sav=r1.data;goals=r2.data||[];if(ov)ovRows=ov;renderSav();
+  try{localStorage.setItem('hc:sav',JSON.stringify({sav,goals}));if(ov)localStorage.setItem('hc:ov',JSON.stringify({rows:ovRows,sav}))}catch(e){}
 }
 function fillSvMa(){
   const s=$('svma'),k=s.value||CASH;s.innerHTML='';
   [...new Set([...SPEND_ACC,...custom])].forEach(a=>s.add(new Option(a,a)));
   s.value=[...s.options].some(o=>o.value===k)?k:CASH;
 }
-function syncSvx(){$('svmalb').textContent=svType==='deposit'?'মূল ব্যালেন্সের কোন অ্যাকাউন্ট থেকে টাকা কাটবে':'সেভিংসের টাকা মূল ব্যালেন্সের কোন অ্যাকাউন্টে যোগ হবে'}
+function syncSvx(){
+  $('svsalb').textContent=svType==='deposit'?'সেভিংসের টাকা কোথায় রাখবেন':'সেভিংসের কোন জায়গা থেকে তুলবেন';
+  $('svmalb').textContent=svType==='deposit'?'মূল ব্যালেন্সের কোন অ্যাকাউন্ট থেকে টাকা কাটবে':'মূল ব্যালেন্সের কোন অ্যাকাউন্টে যোগ হবে';
+  $('svsave').textContent=svEdit?'ঠিক করে সেভ করুন':(svType==='deposit'?'সেভিংসে জমা করুন':'উত্তোলন করুন');
+}
+function fillPlaces(keep){
+  const sa=$('sva'),k=keep||sa.value;sa.innerHTML='';
+  if(svType==='deposit'){
+    accList().forEach(a=>sa.add(new Option(a,a)));
+    sa.add(new Option('➕ নতুন জায়গা যোগ করুন','__new'));
+  }else{
+    const ps=accList().filter(a=>gPlaceBal(svGoal,a)>0.004);
+    ps.forEach(a=>sa.add(new Option(a+' — ৳'+bn(gPlaceBal(svGoal,a)),a)));
+    if(!ps.length)sa.add(new Option('এই সেভিংসে কোনো টাকা নেই',''));
+  }
+  if(k&&[...sa.options].some(o=>o.value===k))sa.value=k;
+  syncSvx();
+}
 function renderSav(){
-  const accs=accList();let total=0;
+  const gl=goalList();
   $('svmain').textContent='৳'+bn(mainBal());
+  $('svtot').textContent='৳'+bn(-svFlow());
+  $('svcnt').textContent=bn(gl.length)+'টি ফান্ড';
+  if(svGoal!=null&&!gl.some(g=>g.id===svGoal))svGoal=null;
+  $('svlist1').classList.toggle('hide',svGoal!=null);
+  $('svgoal').classList.toggle('hide',svGoal==null);
+  if(svGoal==null){$('hname').textContent='সেভিংস';renderGoals(gl)}
+  else renderGoalDetail(gl.find(g=>g.id===svGoal));
+}
+function renderGoals(gl){
+  const box=$('glist');box.innerHTML='';
+  if(!gl.length){emptyMsg(box,'এখনো কোনো সেভিংস নেই। "＋ নতুন সেভিংস" চেপে নিজের নামে একটা খুলুন।');return}
+  gl.forEach(g=>{
+    const b=gBal(g.id);
+    const d=document.createElement('div');d.className='item gi';
+    d.innerHTML='<span class="gic"></span><div class="mid"><div></div><small></small><div class="track"><i></i></div></div><span class="amt" style="color:var(--inc)"></span><span style="color:var(--mut)">›</span>';
+    d.children[0].textContent=g.icon;
+    d.querySelector('.mid div').textContent=g.name;
+    d.querySelector('small').textContent=g.target?'লক্ষ্য ৳'+bn(g.target):'কোনো লক্ষ্য নেই';
+    d.querySelector('i').style.width=(g.target?Math.min(100,Math.max(0,b/g.target*100)):0)+'%';
+    if(!g.target)d.querySelector('.track').style.display='none';
+    d.querySelector('.amt').textContent='৳'+bn(b);
+    d.onclick=()=>openGoal(g.id);
+    box.appendChild(d);
+  });
+}
+function openGoal(id){
+  svGoal=id;svEdit=null;
+  if(id!=null){try{history.pushState({s:1},'')}catch(e){}}
+  svType='deposit';
+  document.querySelectorAll('#svseg button').forEach(x=>x.classList.toggle('on',x.dataset.t==='deposit'));
+  $('gform').classList.add('hide');
+  svReset();fillSvMa();fillPlaces();renderSav();window.scrollTo(0,0);
+}
+function renderGoalDetail(g){
+  const b=gBal(g.id);
+  $('hname').textContent=g.name;
+  $('ghi').textContent=g.icon;$('ghn').textContent=g.name;$('ghb').textContent='৳'+bn(b);
+  $('ght').textContent=g.target?'লক্ষ্য ৳'+bn(g.target)+' • '+bn(Math.min(100,Math.round(b/g.target*100)))+'% পূরণ'+(b>=g.target?' 🎉':''):'কোনো লক্ষ্য ঠিক করা নেই';
+  $('ghbar').style.width=(g.target?Math.min(100,Math.max(0,b/g.target*100)):0)+'%';
+  $('gedit').classList.toggle('hide',g.id==='gen');$('gdel').classList.toggle('hide',g.id==='gen');
   const grid=$('svaccs');grid.innerHTML='';
-  accs.forEach(a=>{
-    const b=balOf(a);total+=b;
-    if(b===0&&!sav.some(r=>r.account===a))return;
+  accList().forEach(a=>{
+    const v=gPlaceBal(g.id,a);
+    if(Math.abs(v)<0.004)return;
     const d=document.createElement('div');d.className='glass acc';
     d.innerHTML='<small></small><b></b>';
-    d.children[0].textContent=a;d.children[1].textContent='৳'+bn(b);
-    if(b<0)d.children[1].style.color='var(--exp)';
+    d.children[0].textContent=a;d.children[1].textContent='৳'+bn(v);
     grid.appendChild(d);
   });
-  if(!grid.children.length)grid.innerHTML='<div class="empty" style="grid-column:1/3">এখনো কোনো সেভিংস নেই। মূল ব্যালেন্স থেকে টাকা সেভিংসে নিন।</div>';
-  $('svtot').textContent='৳'+bn(total);
-  const sa=$('sva'),ks=sa.value;sa.innerHTML='';
-  accs.forEach(a=>sa.add(new Option(a,a)));
-  sa.add(new Option('➕ নতুন ধরন যোগ করুন','__new'));
-  if(ks&&accs.includes(ks))sa.value=ks;
-  fillSvMa();syncSvx();
-  const sf=$('svf'),kf=sf.value;sf.innerHTML='';
-  sf.add(new Option('সব অ্যাকাউন্টের হিসাব',''));
-  accs.forEach(a=>sf.add(new Option(a,a)));
-  sf.value=kf&&accs.includes(kf)?kf:'';
+  if(!grid.children.length)grid.innerHTML='<div class="empty" style="grid-column:1/3">এই সেভিংসে এখনো টাকা জমা হয়নি।</div>';
+  fillSvMa();
   const list=$('svlist');list.innerHTML='';
-  const view=sav.filter(r=>!sf.value||r.account===sf.value);
-  if(!view.length){list.innerHTML='<div class="empty">কোনো হিসাব নেই</div>';return}
+  const view=sav.filter(r=>gid(r)===g.id);
+  if(!view.length){emptyMsg(list,'কোনো লেনদেন নেই');return}
   view.slice(0,100).forEach(r=>{
     const inc=r.type==='deposit';
     const d=document.createElement('div');d.className='item';
     d.innerHTML='<span class="dot" style="background:'+(inc?'var(--inc)':'var(--exp)')+'"></span><div class="mid"><div></div><small></small></div><span class="amt" style="color:'+(inc?'var(--inc)':'var(--exp)')+'"></span><button class="ic" title="ঠিক করুন">✎</button><button class="ic" title="মুছুন">✕</button>';
-    d.querySelector('.mid div').textContent=r.note||(inc?'সেভিংসে নেওয়া':'সেভিংস থেকে তোলা');
+    d.querySelector('.mid div').textContent=r.note||(inc?'সেভিংসে জমা':'সেভিংস থেকে উত্তোলন');
     d.querySelector('small').textContent=new Date(r.entry_date).toLocaleDateString('bn-BD',{day:'numeric',month:'long',year:'numeric'})+' • '+r.account+' ⇄ '+mainOf(r);
     d.querySelector('.amt').textContent=(inc?'+':'−')+'৳'+bn(r.amount);
     const [eb,del]=d.querySelectorAll('.ic');
     eb.onclick=()=>{
       svEdit=r.id;svType=r.type;
-      $('sva').value=r.account;$('svamt').value=r.amount;$('svnote').value=r.note||'';$('svdate').value=r.entry_date;
+      document.querySelectorAll('#svseg button').forEach(x=>x.classList.toggle('on',x.dataset.t===svType));
+      fillPlaces(r.account);
+      if(![...$('sva').options].some(o=>o.value===r.account))$('sva').add(new Option(r.account,r.account));
+      $('sva').value=r.account;
       const ma=mainOf(r);
       if(![...$('svma').options].some(o=>o.value===ma))$('svma').add(new Option(ma,ma));
       $('svma').value=ma;
-      document.querySelectorAll('#svseg button').forEach(x=>x.classList.toggle('on',x.dataset.t===svType));syncSvx();
-      $('svsave').textContent='ঠিক করে সেভ করুন';window.scrollTo({top:0,behavior:'smooth'});
+      $('svamt').value=r.amount;$('svnote').value=r.note||'';$('svdate').value=r.entry_date;
+      syncSvx();window.scrollTo({top:0,behavior:'smooth'});
     };
     del.onclick=async()=>{
       if(!await askC('এই হিসাবটি মুছলে মূল ব্যালেন্সও বদলে যাবে। মুছবেন?'))return;
@@ -724,41 +800,76 @@ function renderSav(){
     list.appendChild(d);
   });
 }
-function svReset(){svEdit=null;$('svamt').value='';$('svnote').value='';$('svdate').value=today();$('svsave').textContent='যোগ করুন';$('svmsg').textContent=''}
+function svReset(){svEdit=null;$('svamt').value='';$('svnote').value='';$('svdate').value=today();$('svmsg').textContent='';syncSvx()}
 $('svseg').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
   svType=b.dataset.t;
-  document.querySelectorAll('#svseg button').forEach(x=>x.classList.toggle('on',x===b));syncSvx();
+  document.querySelectorAll('#svseg button').forEach(x=>x.classList.toggle('on',x===b));
+  fillPlaces();
 };
-$('svf').onchange=renderSav;
 $('sva').onchange=async()=>{
   if($('sva').value!=='__new')return;
-  const n=((await askP('নতুন অ্যাকাউন্টের নাম (যেমন: ডাচ-বাংলা ব্যাংক)'))||'').trim();
+  const n=((await askP('নতুন জায়গার নাম (যেমন: ডাচ-বাংলা ব্যাংক)'))||'').trim();
   if(n){
     if(!accList().includes(n)){custom.push(n);try{localStorage.setItem('hc:svc',JSON.stringify(custom))}catch(e){}}
-    renderSav();fillEntryAcc();$('sva').value=n;
-  }else $('sva').value=ACC[0];
+    fillEntryAcc();fillSvMa();fillPlaces(n);$('sva').value=n;
+  }else $('sva').selectedIndex=0;
 };
 $('svsave').onclick=async()=>{
   const m=$('svmsg'),amount=parseFloat($('svamt').value),acc=$('sva').value,ma=$('svma').value;
   m.textContent='';
+  if(svGoal==null)return;
   if(!amount||amount<=0){m.textContent='সঠিক টাকার পরিমাণ লিখুন';return}
-  if(!acc||acc==='__new'){m.textContent='সেভিংসের অ্যাকাউন্ট বেছে নিন';return}
+  if(!acc||acc==='__new'){m.textContent=svType==='deposit'?'টাকা কোথায় রাখবেন বেছে নিন':'কোথা থেকে তুলবেন বেছে নিন';return}
   const old=svEdit?sav.find(x=>x.id===svEdit):null;
   const oldMain=old?(old.type==='withdraw'?+old.amount:-old.amount):0;
-  const oldSv=old&&old.account===acc?(old.type==='deposit'?+old.amount:-old.amount):0;
+  const oldPlace=old&&gid(old)===svGoal&&old.account===acc?(old.type==='deposit'?+old.amount:-old.amount):0;
   if(svType==='deposit'){
     const avail=mainBal()-oldMain;
     if(amount>avail+0.001){m.textContent='মূল ব্যালেন্সে এত টাকা নেই। আছে ৳'+bn(Math.max(avail,0));return}
   }else{
-    const avail=balOf(acc)-oldSv;
-    if(amount>avail+0.001){m.textContent='এই সেভিংস অ্যাকাউন্টে এত টাকা নেই। আছে ৳'+bn(Math.max(avail,0));return}
+    const avail=gPlaceBal(svGoal,acc)-oldPlace;
+    if(amount>avail+0.001){m.textContent='এই সেভিংসের এই জায়গায় এত টাকা নেই। আছে ৳'+bn(Math.max(avail,0));return}
   }
-  const row={account:acc,main_account:ma,type:svType,amount,note:$('svnote').value.trim(),entry_date:$('svdate').value||today()};
+  const row={goal_id:svGoal==='gen'?null:svGoal,account:acc,main_account:ma,type:svType,amount,note:$('svnote').value.trim(),entry_date:$('svdate').value||today()};
   const q=svEdit?db.from('savings').update(row).eq('id',svEdit):db.from('savings').insert(row);
   const {error}=await q;
   if(error){m.textContent='সেভ হয়নি: '+error.message;return}
-  bust();svReset();loadSav();
+  bust();svReset();fillPlaces();loadSav();
+};
+
+/* savings goals: create / edit / delete */
+function drawGIcons(){
+  const ic=$('gicons');ic.innerHTML='';
+  GICONS.forEach(x=>{const b=document.createElement('button');b.textContent=x;b.className=x===gIco?'on':'';b.onclick=()=>{gIco=x;drawGIcons()};ic.appendChild(b)});
+}
+function openGForm(g){
+  gEdit=g?g.id:null;gIco=g?g.icon:GICONS[0];
+  $('gtitle').textContent=g?'সেভিংস সম্পাদনা':'নতুন সেভিংস খুলুন';
+  $('gname').value=g?g.name:'';$('gtarget').value=g&&g.target?g.target:'';$('gmsg').textContent='';
+  $('gsave').textContent=g?'সেভ করুন':'সেভিংস খুলুন';
+  drawGIcons();$('gform').classList.remove('hide');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+$('gadd').onclick=()=>{if($('gform').classList.contains('hide')||gEdit!=null)openGForm(null);else $('gform').classList.add('hide')};
+$('gedit').onclick=()=>{const g=goalList().find(x=>x.id===svGoal);if(g&&g.id!=='gen')openGForm(g)};
+$('gsave').onclick=async()=>{
+  const n=$('gname').value.trim(),t=parseFloat($('gtarget').value),m=$('gmsg');
+  m.textContent='';
+  if(!n){m.textContent='সেভিংসের নাম লিখুন';return}
+  const row={name:n,icon:gIco,target:t>0?t:null};
+  const q=gEdit!=null?db.from('saving_goals').update(row).eq('id',gEdit):db.from('saving_goals').insert(row);
+  const {error}=await q;
+  if(error){m.textContent='সেভ হয়নি: '+error.message;return}
+  $('gform').classList.add('hide');gEdit=null;bust();loadSav();
+};
+$('gdel').onclick=async()=>{
+  const g=goalList().find(x=>x.id===svGoal);if(!g||g.id==='gen')return;
+  if(gBal(g.id)>0.004){toast('আগে এই সেভিংসের সব টাকা মূল ব্যালেন্সে তুলে নিন, তারপর মুছুন');return}
+  if(!await askC('"'+g.name+'" সেভিংস ও এর লেনদেনের তালিকা মুছবেন?'))return;
+  const {error,count}=await db.from('saving_goals').delete({count:'exact'}).eq('id',g.id);
+  if(error||!count){toast('মুছতে পারেনি'+(error?': '+error.message:' (অনুমতি নেই)'));return}
+  bust();svGoal=null;loadSav();
 };
 
 /* Entry accounts (where money is / was spent from) */
@@ -863,7 +974,7 @@ function go(name,key,nopush){
   else if(name==='prof'){section='profile';$('profp').classList.remove('hide');title='প্রোফাইল';paintProfile();if(isAdmin)loadUsers()}
   else{
     nav='home';title=secName(key);
-    if(key==='savings'){section='savings';$('svp').classList.remove('hide');fillSecSelects();loadSav()}
+    if(key==='savings'){section='savings';svGoal=null;$('gform').classList.add('hide');$('svp').classList.remove('hide');fillSecSelects();loadSav()}
     else{
       mode=key==='income'?'income':key==='expense'?'expense':key==='monthly'?'view':'full';
       section=(mode==='income'||mode==='expense')?'monthly':key;
@@ -880,8 +991,8 @@ function go(name,key,nopush){
   if(name!=='home'&&!nopush){try{history.pushState({s:1},'')}catch(e){}}
   window.scrollTo(0,0);
 }
-addEventListener('popstate',()=>{if(screen!=='home')go('home',null,true)});
-$('back').onclick=()=>go('home');
+addEventListener('popstate',()=>{if(section==='savings'&&svGoal!=null){svGoal=null;renderSav();return}if(screen!=='home')go('home',null,true)});
+$('back').onclick=()=>{if(section==='savings'&&svGoal!=null){svGoal=null;renderSav();window.scrollTo(0,0)}else go('home')};
 $('hav').onclick=()=>go('prof');
 document.querySelector('.bnav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.n)};
 
