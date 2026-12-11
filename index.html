@@ -579,6 +579,48 @@ $('acre').onclick=async()=>{
   }catch(e){m.textContent=e.message}
 };
 
+/* Budget limit, category breakdown, month arrows */
+function renderExtra(te){
+  const f=$('bfill'),t=$('btxt');
+  if(budget>0){
+    const p=te/budget*100;
+    f.style.width=Math.min(100,p)+'%';
+    f.style.background=p>=100?'linear-gradient(90deg,#ff8aa5,#e0345f)':p>=80?'linear-gradient(90deg,#ffd166,#ff9f43)':'';
+    t.textContent=p>=100?'সীমা ছাড়িয়েছে ৳'+bn(te-budget)+' (সীমা ৳'+bn(budget)+')':'ব্যয় ৳'+bn(te)+' / সীমা ৳'+bn(budget)+' • আরও খরচ করা যাবে ৳'+bn(budget-te);
+    $('bset').textContent='বদলান';
+  }else{f.style.width='0';t.textContent='কোনো সীমা ঠিক করা নেই';$('bset').textContent='সেট করুন'}
+  const g={};rows.forEach(r=>{if(r.type==='expense'){const k=r.category||'অন্যান্য';g[k]=(g[k]||0)+ +r.amount}});
+  const a=Object.entries(g).sort((x,y)=>y[1]-x[1]).slice(0,6),mx=a.length?a[0][1]:1;
+  const box=$('cats');box.innerHTML='';
+  if(!a.length){box.innerHTML='<div class="empty" style="padding:8px">এই মাসে কোনো ব্যয় নেই</div>';return}
+  a.forEach(([k,v])=>{
+    const d=document.createElement('div');d.className='cr';
+    d.innerHTML='<span></span><div class="t"><i></i></div><b></b>';
+    d.children[0].textContent=k;d.querySelector('i').style.width=(v/mx*100)+'%';d.children[2].textContent='৳'+bn(v);
+    box.appendChild(d);
+  });
+}
+$('bset').onclick=async()=>{
+  const v=await askP('এই ট্যাবের মাসিক ব্যয়ের সীমা (টাকা)। খালি রাখলে সীমা বাদ যাবে।',budget||'');
+  if(v===null)return;
+  const n=parseFloat(v);
+  const {data}=await db.auth.getSession();
+  if(!n||n<=0){await db.from('budgets').delete().eq('section',section);budget=0}
+  else{
+    const {error}=await db.from('budgets').upsert({user_id:data.session.user.id,section,amount:n},{onConflict:'user_id,section'});
+    if(error){toast('সেভ হয়নি: '+error.message);return}
+    budget=n;
+  }
+  render();
+};
+function shiftMonth(d){
+  const v=$('month').value;if(!v)return;
+  const [y,m]=v.split('-').map(Number),n=new Date(y,m-1+d,1);
+  $('month').value=ym(n.getFullYear(),n.getMonth()+1);load();
+}
+$('mp').onclick=()=>shiftMonth(-1);
+$('mn').onclick=()=>shiftMonth(1);
+
 /* Low-balance banner (inside app only) */
 function lowTh(){return parseFloat(localStorage.getItem('lb:'+section))||0}
 function checkLow(hand){
