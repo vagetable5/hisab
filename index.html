@@ -67,7 +67,20 @@ input:focus,select:focus{border-color:var(--acc);box-shadow:0 0 0 3px #7c5cff44}
 #dmsg{font-weight:600;line-height:1.5}
 .dbt{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;background:#1b1f3a;color:#fff;padding:10px 16px;border-radius:14px;z-index:120;max-width:90%;font-size:.9rem;box-shadow:0 10px 30px -10px #000a}
-.gi{cursor:pointer}.gic{font-size:1.7rem;width:42px;text-align:center;flex:none}.chip{background:var(--soft);padding:2px 10px;border-radius:12px;font-size:.78rem;color:var(--inc);margin-left:6px}.gi .track{height:8px;margin:6px 0 0}.mealbox{padding:12px;margin-bottom:12px;display:flex;justify-content:space-around;text-align:center}.mealbox small{display:block;color:var(--mut);font-size:.8rem}.mealbox b{font-size:1.1rem}.sub{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:10px}
+.gi{cursor:pointer}.gic{font-size:1.7rem;width:42px;text-align:center;flex:none}.chip{background:var(--soft);padding:2px 10px;border-radius:12px;font-size:.78rem;color:var(--inc);margin-left:6px}.gi .track{height:8px;margin:6px 0 0}.syncbar{padding:7px 12px;margin:-4px 0 12px;border-radius:12px;background:var(--soft2);border:1px solid var(--line);font-size:.78rem;color:var(--mut);cursor:pointer;line-height:1.5}
+.lockscr{position:fixed;inset:0;z-index:200;background:linear-gradient(160deg,var(--bg1),var(--bg2));display:grid;place-items:center;padding:20px;overflow:auto}
+.lbox{width:100%;max-width:340px;text-align:center;display:grid;gap:14px;justify-items:center}
+.lic{font-size:3rem}.lt{font-size:1.2rem;font-weight:700}.ls{color:var(--mut);min-height:1.4em;font-size:.9rem;white-space:pre-line}.ls.bad{color:var(--exp)}
+.pat{position:relative;width:240px;height:240px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);touch-action:none;user-select:none;-webkit-user-select:none}
+.pd{display:grid;place-items:center}.pd::after{content:"";width:16px;height:16px;border-radius:50%;background:var(--mut);transition:.1s}.pd.on::after{background:var(--acc);transform:scale(1.5);box-shadow:0 0 0 8px #7c5cff33}
+#patsvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pins{display:flex;gap:12px;justify-content:center;margin-bottom:14px}.pins i{width:14px;height:14px;border-radius:50%;border:2px solid var(--mut)}.pins i.on{background:var(--acc);border-color:var(--acc)}
+.pad{display:grid;grid-template-columns:repeat(3,72px);gap:12px}.pad button{height:60px;border-radius:50%;border:1px solid var(--line);background:var(--soft);color:var(--tx);font-size:1.4rem;cursor:pointer}
+.cover{position:fixed;inset:0;z-index:190;background:var(--bg1);display:grid;place-items:center;font-size:3rem}
+.locked #app,.locked #login{visibility:hidden}
+.dlg{z-index:300}#dmsg{white-space:pre-line}
+.badge{font-size:.72rem;padding:2px 8px;border-radius:10px;background:var(--soft);margin-left:6px}
+.mealbox{padding:12px;margin-bottom:12px;display:flex;justify-content:space-around;text-align:center}.mealbox small{display:block;color:var(--mut);font-size:.8rem}.mealbox b{font-size:1.1rem}.sub{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:10px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 .wrap{padding-bottom:96px}
@@ -123,6 +136,7 @@ input:focus,select:focus{border-color:var(--acc);box-shadow:0 0 0 3px #7c5cff44}
     <div style="flex:1;min-width:0"><small id="hsub">স্বাগতম</small><div class="hn" id="hname"></div></div>
     <button class="out" id="thb">☀️</button>
   </div>
+  <div class="syncbar" id="syncbar">…</div>
   <div class="glass warn hide" id="warn"></div>
   <div id="homep">
     <div class="hero" id="hero">
@@ -249,6 +263,26 @@ input:focus,select:focus{border-color:var(--acc);box-shadow:0 0 0 3px #7c5cff44}
       <button class="out hide" id="acan">বাতিল করুন</button>
       <div id="ulist"></div>
     </div>
+    <div class="glass form" id="synccard">
+      <h3 style="font-size:.95rem;font-weight:600">অফলাইন ও সিঙ্ক</h3>
+      <div id="syncline" style="font-size:.9rem"></div>
+      <div id="oplist"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="out" id="syncnow">এখনই সিঙ্ক করুন</button><button class="out" id="syncretry">ব্যর্থগুলো আবার চেষ্টা</button></div>
+      <small class="fl" id="vaultnote"></small>
+    </div>
+    <div class="glass form" id="seccard">
+      <h3 style="font-size:.95rem;font-weight:600">নিরাপত্তা ও গোপনীয়তা</h3>
+      <label class="chk"><input type="checkbox" id="lkon"> অ্যাপ লক চালু করুন (ঐচ্ছিক)</label>
+      <small class="fl">লক পদ্ধতি</small>
+      <select id="lkmethod"><option value="pin">৬ সংখ্যার পিন</option><option value="pattern">প্যাটার্ন (৩×৩)</option><option value="password">পাসওয়ার্ড</option></select>
+      <div id="lkopts" class="hide" style="display:grid;gap:10px">
+        <small class="fl">অটো লক</small>
+        <select id="lkauto"><option value="0">সাথে সাথে (অ্যাপ ছাড়লেই)</option><option value="1">১ মিনিট পর</option><option value="5">৫ মিনিট পর</option><option value="15">১৫ মিনিট পর</option><option value="30">৩০ মিনিট পর</option></select>
+        <button class="out" id="lkchg">লক বদলান (পিন/প্যাটার্ন/পাসওয়ার্ড)</button>
+        <button class="out" id="lkreset">অ্যাপ লক রিসেট (অ্যাকাউন্টের পাসওয়ার্ড দিয়ে)</button>
+      </div>
+      <small class="fl">অ্যাপ লক শুধু এই ফোনের অতিরিক্ত পাহারা। আপনার ডেটা সার্ভারে আগের মতোই অ্যাকাউন্ট লগইন ও RLS দিয়ে সুরক্ষিত।</small>
+    </div>
     <div class="glass form">
       <button class="out hide" id="inst">📲 অ্যাপ ইনস্টল করুন</button>
       <button class="out" id="out">লগআউট</button>
@@ -262,23 +296,384 @@ input:focus,select:focus{border-color:var(--acc);box-shadow:0 0 0 3px #7c5cff44}
 </div>
 </div>
 
+<div id="lock" class="lockscr hide"><div class="lbox">
+  <div class="lic">🔒</div><div class="lt" id="lt"></div><div class="ls" id="ls"></div>
+  <div id="lpat" class="hide"><div class="pat" id="patbox"><div class="pd" data-i="0"></div><div class="pd" data-i="1"></div><div class="pd" data-i="2"></div><div class="pd" data-i="3"></div><div class="pd" data-i="4"></div><div class="pd" data-i="5"></div><div class="pd" data-i="6"></div><div class="pd" data-i="7"></div><div class="pd" data-i="8"></div><svg id="patsvg"></svg></div></div>
+  <div id="lpin" class="hide"><div class="pins" id="pdots"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pad" id="ppad"></div></div>
+  <div id="lpw" class="hide" style="display:grid;gap:10px;width:100%"><input type="password" id="lpwi" placeholder="পাসওয়ার্ড" autocomplete="off"><button class="go" id="lpwb">আনলক</button></div>
+  <button class="out hide" id="lforgot">ভুলে গেছেন?</button>
+  <button class="out hide" id="lcancel">বাতিল</button>
+</div></div>
+<div id="cover" class="cover hide">🔒</div>
 <div id="dlg" class="dlg hide"><div class="glass dbox"><div id="dmsg"></div><input id="dinp" class="hide"><div class="dbt"><button class="out" id="dno">বাতিল</button><button class="go" id="dyes">ঠিক আছে</button></div></div></div>
 <div id="toast" class="toast hide"></div>
 <script>
 if(!window.supabase){document.getElementById('login').classList.remove('hide');document.getElementById('lmsg').textContent='ইন্টারনেট সংযোগ নেই, একটু পরে আবার চেষ্টা করুন';throw new Error('no supabase')}
+/* ===== Secure local vault: IndexedDB + AES-GCM (financial data is never stored as plain text in localStorage) ===== */
+const Vault=(()=>{
+  const mem=new Map();let key=null,idb=null,mode='memory',chain=Promise.resolve();
+  const req=r=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+  const os=m=>idb.transaction('kv',m).objectStore('kv');
+  const open=()=>new Promise((res,rej)=>{
+    const f=globalThis.indexedDB;if(!f)return rej(new Error('no indexedDB'));
+    const r=f.open('hisab-vault',1);
+    r.onupgradeneeded=()=>r.result.createObjectStore('kv');
+    r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);
+  });
+  async function enc(s){
+    const iv=crypto.getRandomValues(new Uint8Array(12));
+    const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(s)));
+    const o=new Uint8Array(12+ct.length);o.set(iv);o.set(ct,12);return o;
+  }
+  async function dec(b){
+    const u=new Uint8Array(b);
+    return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},key,u.slice(12)));
+  }
+  function put(k,v){
+    if(mode!=='secure')return Promise.resolve();
+    chain=chain.then(async()=>{await req(os('readwrite').put(await enc(v),k))}).catch(()=>{});
+    return chain;
+  }
+  function set(k,v){v=String(v);mem.set(k,v);return put(k,v)}
+  function del(k){
+    mem.delete(k);if(mode!=='secure')return Promise.resolve();
+    chain=chain.then(()=>req(os('readwrite').delete(k))).catch(()=>{});return chain;
+  }
+  async function init(){
+    try{
+      if(!(globalThis.crypto&&crypto.subtle))throw new Error('no crypto');
+      idb=await open();
+      key=await req(os('readonly').get('__dk'));
+      if(!key){key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);await req(os('readwrite').put(key,'__dk'))}
+      const ks=await req(os('readonly').getAllKeys());
+      for(const k of ks){if(k==='__dk')continue;try{mem.set(k,await dec(await req(os('readonly').get(k))))}catch(e){}}
+      mode='secure';
+    }catch(e){mode='memory'}
+    try{
+      for(const k of Object.keys(localStorage)){
+        if(!k.startsWith('hc:'))continue;
+        const v=localStorage.getItem(k);localStorage.removeItem(k);
+        if(['hc:prof','hc:svc','hc:lastacc'].includes(k)&&!mem.has(k))await set(k,v);
+      }
+    }catch(e){}
+  }
+  const api={get:k=>mem.has(k)?mem.get(k):null,set,del,keys:()=>[...mem.keys()],get mode(){return mode}};
+  api.ready=init();
+  return api;
+})();
+const LS={
+  isV:k=>k.startsWith('hc:')||k.startsWith('hs:'),
+  getItem(k){return LS.isV(k)?Vault.get(k):localStorage.getItem(k)},
+  setItem(k,v){return LS.isV(k)?Vault.set(k,v):localStorage.setItem(k,v)},
+  removeItem(k){return LS.isV(k)?Vault.del(k):localStorage.removeItem(k)},
+  keys(){return Vault.keys()}
+};
+const authStore={
+  async getItem(k){
+    await Vault.ready;let v=Vault.get('hs:auth:'+k);
+    if(v==null){try{v=localStorage.getItem(k);if(v!=null){await Vault.set('hs:auth:'+k,v);localStorage.removeItem(k)}}catch(e){}}
+    return v;
+  },
+  async setItem(k,v){await Vault.ready;await Vault.set('hs:auth:'+k,v)},
+  async removeItem(k){await Vault.ready;await Vault.del('hs:auth:'+k)}
+};
 const SUPA_URL="https://bnjyohrpvwtxdsbagktt.supabase.co";
 const SUPA_KEY="sb_publishable_tKo90rKlwMian14wYuBvXw_JgpQs-u4";
-const db=supabase.createClient(SUPA_URL,SUPA_KEY);
+const db=supabase.createClient(SUPA_URL,SUPA_KEY,{auth:{storage:authStore,persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 const $=id=>document.getElementById(id);
 const bn=n=>Number(n).toLocaleString('bn-BD',{maximumFractionDigits:2});
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+
+/* ===== Local-first store, pending queue, sync engine ===== */
+const Store={t:{entries:[],savings:[],saving_goals:[],budgets:[],members:[],meal_logs:[]},q:[],last:null,uid:null,pulledAt:0,tryAt:0,err:null};
+const FIELDS={entries:['amount','type','category','account','note','entry_date','section','meals'],savings:['amount','type','account','main_account','note','entry_date','goal_id']};
+const FL={amount:'টাকা',type:'ধরন',category:'খাত',account:'অ্যাকাউন্ট',note:'বিবরণ',entry_date:'তারিখ',section:'সেকশন',meals:'মিল',main_account:'মূল অ্যাকাউন্ট',goal_id:'সেভিংস'};
+const stLabel={pending:'⏳ Pending',syncing:'🔄 Syncing',failed:'⚠ Failed',conflict:'⚠ সমাধান দরকার',done:''};
+const uuid=()=>(globalThis.crypto&&crypto.randomUUID)?crypto.randomUUID():'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,12);
+const online=()=>navigator.onLine!==false;
+const pick=(o,f)=>{const r={};f.forEach(k=>{if(o[k]!==undefined)r[k]=o[k]});return r};
+const clean=r=>{const o={};Object.keys(r).forEach(k=>{if(k[0]!=='_'&&k!=='id'&&k!=='client_id')o[k]=r[k]});return o};
+let emitT=null;
+function emit(){clearTimeout(emitT);emitT=setTimeout(()=>{try{refreshUI()}catch(e){console.error(e)}},30)}
+const saveQ=()=>LS.setItem('hs:queue',JSON.stringify(Store.q));
+let saveT=null;
+function saveStore(){clearTimeout(saveT);saveT=setTimeout(()=>LS.setItem('hc:store',JSON.stringify({t:Store.t,last:Store.last,uid:Store.uid})),150)}
+function loadStore(uid){
+  Store.uid=uid;
+  try{Store.q=JSON.parse(LS.getItem('hs:queue')||'[]')}catch(e){Store.q=[]}
+  Store.q.forEach(o=>{if(o.status==='syncing')o.status='pending'});
+  try{
+    const sn=JSON.parse(LS.getItem('hc:store')||'null');
+    if(sn&&sn.uid===uid){Object.keys(Store.t).forEach(k=>{Store.t[k]=(sn.t&&sn.t[k])||[]});Store.last=sn.last}
+    else{Object.keys(Store.t).forEach(k=>Store.t[k]=[]);Store.last=null}
+  }catch(e){}
+}
+function view(table){
+  const base=Store.t[table]||[];
+  const ops=Store.q.filter(o=>o.table===table&&o.uid===Store.uid);
+  if(!ops.length)return base;
+  const rows=base.slice();
+  const idx=o=>rows.findIndex(r=>o.sid!=null?r.id===o.sid:r.client_id===o.cid);
+  for(const o of ops){
+    if(o.type==='ins'){
+      if(rows.some(r=>r.client_id===o.cid))continue;
+      rows.push(Object.assign({},o.row,{id:'L:'+o.cid,client_id:o.cid,_st:o.status,_ord:o.ts}));
+    }else if(o.type==='upd'){
+      const i=idx(o);if(i>=0)rows[i]=Object.assign({},rows[i],o.row,{_st:o.status});
+    }else if(o.type==='del'){
+      const i=idx(o);if(i>=0)rows.splice(i,1);
+    }
+  }
+  return rows;
+}
+async function enqueue(o){
+  Store.q.push(Object.assign({id:uuid(),ts:new Date().toISOString(),status:'pending',tries:0,uid:Store.uid},o));
+  await saveQ();emit();Sync.kick();
+}
+const isLocal=id=>String(id).startsWith('L:');
+const myQ=()=>Store.q.filter(o=>o.uid===Store.uid);
+const W={
+  async insert(table,row){const cid=uuid();await enqueue({table,type:'ins',cid,row:clean(row)});return cid},
+  async update(table,id,patch){
+    patch=clean(patch);
+    if(isLocal(id)){
+      const cid=id.slice(2);
+      const ins=myQ().find(o=>o.type==='ins'&&o.cid===cid&&o.status==='pending');
+      if(ins){Object.assign(ins.row,patch);await saveQ();emit();return}
+      return enqueue({table,type:'upd',cid,row:patch,base:null});
+    }
+    const prior=myQ().find(o=>o.type==='upd'&&o.sid===id&&o.table===table&&o.status==='pending');
+    if(prior){Object.assign(prior.row,patch);await saveQ();emit();Sync.kick();return}
+    const r=Store.t[table].find(x=>x.id===id);
+    return enqueue({table,type:'upd',sid:id,cid:r&&r.client_id||null,row:patch,base:r?pick(r,FIELDS[table]):null});
+  },
+  async remove(table,id){
+    if(isLocal(id)){
+      const cid=id.slice(2);
+      const ins=myQ().find(o=>o.type==='ins'&&o.cid===cid&&o.status==='pending');
+      if(ins){Store.q=Store.q.filter(o=>!(o.cid===cid&&o.uid===Store.uid&&o.status==='pending'));await saveQ();emit();return}
+      return enqueue({table,type:'del',cid,base:null});
+    }
+    Store.q=Store.q.filter(o=>!(o.type==='upd'&&o.sid===id&&o.table===table&&o.status==='pending'&&o.uid===Store.uid));
+    const r=Store.t[table].find(x=>x.id===id);
+    return enqueue({table,type:'del',sid:id,cid:r&&r.client_id||null,base:r?pick(r,FIELDS[table]):null});
+  }
+};
+function changed(T,a,b){
+  return FIELDS[T].some(f=>{
+    const x=a[f],y=b[f];
+    if(f==='amount'||f==='meals')return Number(x||0)!==Number(y||0);
+    return String(x==null?'':x)!==String(y==null?'':y);
+  });
+}
+function errRes(e){
+  if(!e)return null;
+  const m=String(e.message||e);
+  if(!online()||/fetch|network|timeout|offline|Load failed|JWT expired|ECONN/i.test(m)||e.status>=500||e.status===0)return {retry:true,msg:m};
+  return {fail:true,msg:m};
+}
+async function execOp(o){
+  const T=o.table;
+  if(o.type==='ins'){
+    const r=await db.from(T).upsert(Object.assign({},o.row,{client_id:o.cid}),{onConflict:'client_id',ignoreDuplicates:true});
+    return errRes(r.error);
+  }
+  const col=o.sid!=null?'id':'client_id',val=o.sid!=null?o.sid:o.cid;
+  if(val==null)return {fail:true,msg:'আইডি পাওয়া যায়নি'};
+  if(!o.force){
+    const cur=await db.from(T).select('*').eq(col,val).maybeSingle();
+    if(cur.error)return errRes(cur.error);
+    if(o.base){
+      if(!cur.data)return o.type==='del'?null:{conflict:'missing'};
+      if(changed(T,o.base,cur.data))return {conflict:'changed',server:pick(cur.data,FIELDS[T])};
+    }else if(!cur.data&&o.type==='del')return null;
+  }
+  if(o.type==='upd'){
+    if(o.force&&o.conflict==='missing'){
+      const full=Object.assign({},o.base||{},o.row,{client_id:o.cid||uuid()});
+      const r=await db.from(T).upsert(full,{onConflict:'client_id',ignoreDuplicates:true});return errRes(r.error);
+    }
+    const r=await db.from(T).update(o.row).eq(col,val);return errRes(r.error);
+  }
+  const r=await db.from(T).delete({count:'exact'}).eq(col,val);return errRes(r.error);
+}
+async function pullAll(){
+  const nt={};
+  for(const n of Object.keys(Store.t)){
+    const all=[];let from=0,missing=false;
+    for(;;){
+      let q=db.from(n).select('*');if(n!=='budgets')q=q.order('id');
+      const r=await q.range(from,from+999);
+      if(r.error){
+        const m=String(r.error.message||'')+' '+String(r.error.code||'');
+        if(/does not exist|schema cache|PGRST205|42P01/i.test(m)){missing=true;break}
+        throw new Error(m);
+      }
+      all.push(...r.data);if(r.data.length<1000)break;from+=1000;
+    }
+    nt[n]=missing?Store.t[n]:all;
+  }
+  Store.t=nt;
+}
+async function getSess(){try{const {data}=await db.auth.getSession();return data.session}catch(e){return null}}
+const Sync={
+  running:false,
+  kick(){if(online())setTimeout(()=>Sync.run(),0)},
+  stale(){if(online()&&!Sync.running&&Store.uid&&Date.now()-Math.max(Store.pulledAt,Store.tryAt)>60000)Sync.run(true)},
+  async idle(){while(Sync.running)await new Promise(r=>setTimeout(r,40))},
+  async pullNow(){if(!online())return;await Sync.idle();return Sync.run(true)},
+  async run(force){
+    if(Sync.running||!Store.uid)return;
+    Sync.running=true;Store.tryAt=Date.now();emit();
+    try{
+      if(!online())return;
+      const sess=await getSess();if(!sess)return;
+      let stop=false;
+      for(const o of Store.q.slice()){
+        if(o.uid!==Store.uid||o.status!=='pending')continue;
+        o.status='syncing';await saveQ();emit();
+        let res;try{res=await execOp(o)}catch(e){res={retry:true,msg:String(e&&e.message||e)}}
+        if(res&&res.retry){o.status='pending';o.tries=(o.tries||0)+1;o.err=res.msg;await saveQ();stop=true;break}
+        if(res&&res.conflict){o.status='conflict';o.conflict=res.conflict;o.server=res.server||null;await saveQ();continue}
+        if(res&&res.fail){o.status='failed';o.err=res.msg;await saveQ();continue}
+        o.status='done';o.err=null;await saveQ();
+      }
+      if(stop)return;
+      if(force||Store.q.some(o=>o.status==='done'&&o.uid===Store.uid)||Date.now()-Store.pulledAt>60000){
+        await pullAll();
+        Store.q=Store.q.filter(o=>!(o.status==='done'&&o.uid===Store.uid));await saveQ();
+        Store.last=new Date().toISOString();Store.pulledAt=Date.now();Store.err=null;saveStore();
+      }
+    }catch(e){Store.err=String(e&&e.message||e)}
+    finally{Sync.running=false;emit()}
+  }
+};
+function syncInfo(){
+  const c={pending:0,syncing:0,failed:0,conflict:0,done:0};
+  myQ().forEach(o=>{if(c[o.status]!==undefined)c[o.status]++});
+  const n=c.pending+c.syncing;
+  const state=Sync.running||c.syncing?'syncing':(c.failed||c.conflict)?'failed':n?'pending':'synced';
+  return Object.assign({state,n,total:n+c.failed+c.conflict},c);
+}
+function needOnline(){if(!online()){toast('এটা করতে ইন্টারনেট লাগবে');return false}return true}
+async function afterOnline(){Store.pulledAt=0;await Sync.pullNow()}
+function bust(){Store.pulledAt=0;Sync.kick()}
+
+/* local calculations: ONE accounting engine for online and offline */
+const ordKey=r=>String(r.created_at||r._ord||'');
+function calcOv(){
+  const o={};
+  view('entries').forEach(e=>{
+    const ac=e.account||'অনির্দিষ্ট',mon=String(e.entry_date).slice(0,7),k=e.section+'|'+ac+'|'+mon;
+    const x=o[k]||(o[k]={sec:e.section,acc:ac,mon,inc:0,exp:0});
+    if(e.type==='income')x.inc+=+e.amount;else x.exp+=+e.amount;
+  });
+  return Object.values(o);
+}
+function recentLocal(){return view('entries').slice().sort((a,b)=>ordKey(b).localeCompare(ordKey(a))).slice(0,6)}
+function budgetOf(sec){const b=Store.t.budgets.find(x=>x.section===sec);return b?+b.amount:0}
+function savFlowsLocal(m,next){
+  let before=0,month=0;
+  view('savings').forEach(r=>{
+    if(r.entry_date>=next)return;
+    const v=(r.type==='withdraw'?1:-1)*(+r.amount);
+    if(r.entry_date<m+'-01')before+=v;else month+=v;
+  });
+  return {before,month};
+}
+function mealLocal(m,next){
+  const ms=Store.t.members.slice().sort((a,b)=>a.id-b.id);
+  const ls=Store.t.meal_logs.filter(l=>l.log_date>=m+'-01'&&l.log_date<next).sort((a,b)=>String(b.log_date).localeCompare(String(a.log_date))||b.id-a.id);
+  return {members:ms,logs:ls,mealTotal:ls.reduce((t,l)=>t+ +l.meals,0)};
+}
+function refreshUI(){
+  renderSyncBar();
+  if(!$('app')||$('app').classList.contains('hide'))return;
+  if(screen==='home'){syncGlobals();renderHome()}
+  else if(screen==='ov'){syncGlobals();renderOv()}
+  else if(screen==='prof'){renderSyncCard()}
+  else if(screen==='sec'){if(section==='savings'){syncGlobals();renderSav()}else load()}
+}
+function syncGlobals(){ovRows=calcOv();sav=view('savings');goals=view('saving_goals');recent=recentLocal()}
+
+/* sync status UI */
+function renderSyncBar(){
+  const b=$('syncbar');if(!b)return;
+  const i=syncInfo();
+  let t=online()?'🟢 Online':'🔴 Offline';
+  if(i.state==='syncing')t+=' • Syncing… সিঙ্ক হচ্ছে';
+  else if(i.failed||i.conflict)t+=' • ⚠ Failed: '+bn(i.failed+i.conflict)+'টি ব্যর্থ/সমাধান দরকার';
+  else if(i.n)t+=' • Pending: '+bn(i.n)+'টি লেনদেন সিঙ্ক বাকি';
+  else t+=' • Synced: সব সিঙ্ক হয়েছে';
+  if(Store.last)t+=' • সর্বশেষ সিঙ্ক: '+new Date(Store.last).toLocaleTimeString('bn-BD',{hour:'numeric',minute:'2-digit'});
+  b.textContent=t;
+}
+function describeOp(o){
+  const r=Object.assign({},o.base||{},o.row||{});
+  const what=o.table==='entries'?(r.type==='income'?'আয়':'ব্যয়'):(r.type==='deposit'?'সেভিংসে জমা':'সেভিংস উত্তোলন');
+  const act=o.type==='ins'?'':o.type==='upd'?'ঠিক করা: ':'মুছা: ';
+  return act+what+(r.amount!=null?' ৳'+bn(r.amount):'')+(r.entry_date?' • '+r.entry_date:'');
+}
+function diffText(o){
+  const out=[];
+  if(o.server&&o.base)FIELDS[o.table].forEach(f=>{
+    if(String(o.server[f]==null?'':o.server[f])!==String(o.base[f]==null?'':o.base[f]))
+      out.push('• '+FL[f]+': আগে '+(o.base[f]==null?'—':o.base[f])+' → সার্ভারে এখন '+(o.server[f]==null?'—':o.server[f]));
+  });
+  return out.join('\n');
+}
+async function resolveConflict(o){
+  const msg=o.conflict==='missing'
+    ?'এই হিসাবটি অন্য জায়গা থেকে মুছে ফেলা হয়েছে। আপনার পরিবর্তনসহ হিসাবটি আবার তৈরি করবেন?'
+    :(o.type==='del'?'আপনি এটি মুছতে চেয়েছেন, কিন্তু এটি অন্য ডিভাইসে বদলে গেছে।\n':'এই হিসাবটি অন্য ডিভাইসেও বদলেছে।\n')+diffText(o)+'\n\n"আমারটা রাখুন" চাপলে আপনার সিদ্ধান্ত সার্ভারের ওপর বসবে। "সার্ভারেরটা রাখুন" চাপলে আপনার পরিবর্তন বাদ যাবে।';
+  const mine=await askBox(msg,false,null,'আমারটা রাখুন','সার্ভারেরটা রাখুন');
+  if(mine){o.force=true;o.status='pending'}else{Store.q=Store.q.filter(x=>x!==o);Store.pulledAt=0}
+  await saveQ();emit();Sync.kick();
+}
+function renderSyncCard(){
+  const i=syncInfo();
+  $('syncline').textContent=$('syncbar').textContent;
+  $('vaultnote').textContent=Vault.mode==='secure'?'অফলাইন ডেটা এই ফোনে এনক্রিপ্ট করে রাখা হয়। ব্রাউজার/অ্যাপের ডেটা মুছে ফেললে সিঙ্ক না হওয়া লেনদেন হারিয়ে যাবে।':'⚠ এই ব্রাউজারে নিরাপদ অফলাইন সংরক্ষণ চালু নেই। অ্যাপ বন্ধ করলে সিঙ্ক না হওয়া লেনদেন হারাতে পারে।';
+  const box=$('oplist');box.innerHTML='';
+  const ops=myQ().filter(o=>o.status!=='done');
+  if(!ops.length){box.innerHTML='<div class="empty" style="padding:10px">সব লেনদেন Synced ✅</div>';return}
+  ops.forEach(o=>{
+    const d=document.createElement('div');d.className='item';
+    d.innerHTML='<div class="mid"><div></div><small></small></div><span class="badge"></span>';
+    d.querySelector('.mid div').textContent=describeOp(o);
+    d.querySelector('small').textContent=(o.err?o.err:o.status==='conflict'?'অন্য ডিভাইসে বদলে গেছে':'');
+    d.querySelector('.badge').textContent=stLabel[o.status]||o.status;
+    if(o.status==='conflict'||o.status==='failed'){
+      const b=document.createElement('button');b.className='ic';b.textContent=o.status==='conflict'?'⚖':'↻';b.title=o.status==='conflict'?'সমাধান':'আবার চেষ্টা';
+      b.onclick=()=>{if(o.status==='conflict')resolveConflict(o);else{o.status='pending';o.tries=0;saveQ();Sync.kick();emit()}};
+      d.appendChild(b);
+    }
+    if(o.status!=='syncing'){
+      const x=document.createElement('button');x.className='ic';x.textContent='✕';x.title='বাতিল';
+      x.onclick=async()=>{
+        if(!await askC('এই অপেক্ষমাণ লেনদেনটি বাতিল করবেন? এটি আর সার্ভারে যাবে না।'))return;
+        Store.q=Store.q.filter(z=>z!==o);await saveQ();emit();
+      };
+      d.appendChild(x);
+    }
+    box.appendChild(d);
+  });
+}
+$('syncbar').onclick=()=>{go('prof');setTimeout(()=>{try{$('synccard').scrollIntoView({behavior:'smooth'})}catch(e){}},120)};
+$('syncnow').onclick=()=>{if(needOnline())Sync.run(true)};
+$('syncretry').onclick=()=>{myQ().forEach(o=>{if(o.status==='failed'){o.status='pending';o.tries=0}});saveQ();Sync.kick();emit()};
+addEventListener('online',()=>{renderSyncBar();recoverSession().then(()=>Sync.kick())});
+addEventListener('offline',renderSyncBar);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){renderSyncBar();Sync.stale()}});
+setInterval(()=>{if(online()&&Store.uid&&!Sync.running&&myQ().some(o=>o.status==='pending'))Sync.run();renderSyncBar()},20000);
+
 let section='monthly',type='income',editId=null,rows=[],carry=0,budget=0,seq=0,svMonth=0,mode='full',pendingEdit=null;
 const CATS={monthly:['বেতন/আয়','বাসা ভাড়া','বিল','বাজার','যাতায়াত','অন্যান্য'],personal:['খাওয়া','কেনাকাটা','মোবাইল রিচার্জ','বিনোদন','স্বাস্থ্য','অন্যান্য'],meal:['বাজার','গ্যাস/জ্বালানি','বুয়ার বেতন','অন্যান্য']};
 const INC_DEF=['বেতন','ব্যবসা','ফ্রিল্যান্স','বোনাস','উপহার','ধার ফেরত','অন্যান্য'];
 const EXP_DEF=['বাজার','বাসা ভাড়া','বিল','যাতায়াত','মোবাইল রিচার্জ','চিকিৎসা','শিক্ষা','বিনোদন','কেনাকাটা','অন্যান্য'];
 const optKey=()=>mode==='income'?'opt:inc':'opt:exp';
 function optList(){
-  let c=[];try{c=JSON.parse(localStorage.getItem(optKey())||'[]')}catch(e){}
+  let c=[];try{c=JSON.parse(LS.getItem(optKey())||'[]')}catch(e){}
   return [...(mode==='income'?INC_DEF:EXP_DEF),...c];
 }
 function fillCats(){
@@ -301,12 +696,11 @@ $('cat').onchange=async()=>{
   if($('cat').value!=='__new')return;
   const n=((await askP('নতুন নাম লিখুন'))||'').trim();
   if(n){
-    const k=optKey();let c=[];try{c=JSON.parse(localStorage.getItem(k)||'[]')}catch(e){}
-    if(!optList().includes(n)){c.push(n);try{localStorage.setItem(k,JSON.stringify(c))}catch(e){}}
+    const k=optKey();let c=[];try{c=JSON.parse(LS.getItem(k)||'[]')}catch(e){}
+    if(!optList().includes(n)){c.push(n);try{LS.setItem(k,JSON.stringify(c))}catch(e){}}
     fillCats();$('cat').value=n;
   }else $('cat').selectedIndex=0;
 };
-function bust(){Object.keys(localStorage).filter(k=>k.startsWith('hc:')&&!['hc:prof','hc:svc','hc:lastacc'].includes(k)).forEach(k=>localStorage.removeItem(k))}
 function startEdit(r){
   editId=r.id;type=r.type;
   $('amt').value=r.amount;$('note').value=r.note||'';$('date').value=r.entry_date;$('meals').value=+r.meals||'';
@@ -320,8 +714,20 @@ $('month').value=today().slice(0,7);
 $('date').value=today();
 fillCats();
 
+let offlineSession=false;
+async function recoverSession(){
+  if(!offlineSession)return;
+  const sess=await getSess();
+  if(sess){offlineSession=false;me=sess.user}
+}
 async function init(){
-  try{const {data}=await db.auth.getSession();show(!!data.session)}catch(e){show(false)}
+  let sess=null;
+  try{const {data}=await db.auth.getSession();sess=data.session}catch(e){}
+  if(!sess){
+    const lu=LS.getItem('hs:lastuser');
+    if(lu&&!online()){try{me=JSON.parse(lu);offlineSession=true;show(true);return}catch(e){}}
+  }
+  show(!!sess);
 }
 function show(ok){
   $('login').classList.toggle('hide',ok);
@@ -334,7 +740,17 @@ $('lbtn').onclick=async()=>{
   if(error){$('lmsg').textContent='ইমেইল বা পাসওয়ার্ড ভুল';return}
   show(true);
 };
-$('out').onclick=async()=>{Object.keys(localStorage).filter(k=>k.startsWith('hc:')).forEach(k=>localStorage.removeItem(k));await db.auth.signOut();show(false)};
+$('out').onclick=async()=>{
+  if(online()&&syncInfo().total>0){try{await Sync.run(true)}catch(e){}}
+  const n=syncInfo().total;
+  if(n>0&&!await askBox('⚠ '+bn(n)+'টি লেনদেন এখনো সার্ভারে যায়নি।\nলগআউট করলেও এগুলো এই ফোনে নিরাপদে থাকবে এবং আবার লগইন করে নেট থাকলে সিঙ্ক হবে। তবে অ্যাপ/ব্রাউজারের ডেটা মুছে ফেললে এগুলো হারিয়ে যাবে। লগআউট করবেন?',false,null,'লগআউট করুন','থাকুন'))return;
+  LS.keys().filter(k=>k.startsWith('hc:')).forEach(k=>LS.removeItem(k));
+  LS.removeItem('hs:lastuser');
+  offlineSession=false;
+  try{await db.auth.signOut()}catch(e){}
+  Object.keys(Store.t).forEach(k=>Store.t[k]=[]);Store.uid=null;Store.last=null;
+  show(false);
+};
 
 $('seg').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -354,68 +770,29 @@ $('save').onclick=async()=>{
   if(!amount||amount<=0){$('fmsg').textContent='সঠিক টাকার পরিমাণ লিখুন';return}
   if($('acc').value==='__new'){$('fmsg').textContent='কোথা থেকে/কোথায় সেটা বেছে নিন';return}
   if($('cat').value==='__new'){$('fmsg').textContent='আয়ের উৎস/খাত বেছে নিন';return}
-  try{localStorage.setItem('hc:lastacc',$('acc').value)}catch(e){}
+  try{LS.setItem('hc:lastacc',$('acc').value)}catch(e){}
   const row={section,type,amount,account:$('acc').value,category:$('cat').value,meals:section==='meal'?(parseFloat($('meals').value)||0):0,note:$('note').value.trim(),entry_date:$('date').value||today()};
-  const q=editId?db.from('entries').update(row).eq('id',editId):db.from('entries').insert(row);
-  const {error}=await q;
-  if(error){$('fmsg').textContent='সেভ হয়নি: '+error.message;return}
-  bust();resetForm();load();
+  if(editId)await W.update('entries',editId,row);else await W.insert('entries',row);
+  resetForm();load();
 };
 
 const ym=(y,m)=>y+'-'+String(m).padStart(2,'0');
-async function getCarry(before){
-  try{
-    const r=await db.rpc('carry_before',{sec:section,d:before});
-    if(!r.error&&r.data!==null)return +r.data;
-  }catch(e){}
-  let sum=0,from=0;
-  while(true){
-    const {data,error}=await db.from('entries').select('type,amount').eq('section',section).lt('entry_date',before).order('id').range(from,from+999);
-    if(error||!data)break;
-    data.forEach(r=>{r.type==='income'?sum+=+r.amount:sum-=+r.amount});
-    if(data.length<1000)break;
-    from+=1000;
-  }
-  return sum;
-}
-async function getBudget(){
-  try{const {data}=await db.from('budgets').select('amount').eq('section',section).maybeSingle();return data?+data.amount:0}catch(e){return 0}
-}
-async function getSavFlows(m,next){
-  const {data}=await db.from('savings').select('type,amount,entry_date').lt('entry_date',next);
-  let before=0,month=0;
-  (data||[]).forEach(r=>{
-    const v=(r.type==='withdraw'?1:-1)*(+r.amount);
-    if(r.entry_date<m+'-01')before+=v;else month+=v;
-  });
-  return {before,month};
-}
 function emptyMsg(el,t){el.innerHTML='';const d=document.createElement('div');d.className='empty';d.textContent=t;el.appendChild(d)}
-async function load(){
+function load(){
   if(section==='savings'){loadSav();return}
   if(section==='overview'){loadOv();return}
   if(section==='home'||section==='profile')return;
   const m=$('month').value;if(!m)return;
-  const my=++seq;
   const [y,mo]=m.split('-').map(Number);
   const next=mo===12?ym(y+1,1)+'-01':ym(y,mo+1)+'-01';
-  const key='hc:'+section+'|'+m;
-  let hit=false;
-  try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c){rows=c.rows;carry=c.carry;svMonth=c.svMonth||0;members=c.members;logs=c.logs;mealTotal=c.mealTotal;budget=c.budget;hit=true;render()}}catch(e){}
-  if(!hit){rows=[];carry=0;svMonth=0;members=[];logs=[];mealTotal=0;budget=0;render();emptyMsg($('list'),'লোড হচ্ছে…')}
-  const [rd,cy,ml,bd,sf]=await Promise.all([
-    db.from('entries').select('*').eq('section',section).gte('entry_date',m+'-01').lt('entry_date',next).order('entry_date',{ascending:false}).order('id',{ascending:false}),
-    getCarry(m+'-01'),
-    section==='meal'?loadMeals(m,next):Promise.resolve(null),
-    getBudget(),
-    section==='monthly'?getSavFlows(m,next):Promise.resolve(null)
-  ]);
-  if(my!==seq)return;
-  if(rd.error){if(!hit)emptyMsg($('list'),'ডেটা আনা যায়নি: '+rd.error.message);return}
-  rows=rd.data;carry=cy+(sf?sf.before:0);svMonth=sf?sf.month:0;budget=bd;
-  if(ml){members=ml.members;logs=ml.logs;mealTotal=ml.mealTotal}else{members=[];logs=[];mealTotal=0}
-  render();loadChart(y,mo,next,my);
-  try{localStorage.setItem(key,JSON.stringify({rows,carry,svMonth,members,logs,mealTotal,budget}))}catch(e){}
+  const E=view('entries').filter(r=>r.section===section);
+  rows=E.filter(r=>r.entry_date>=m+'-01'&&r.entry_date<next).sort((a,b)=>String(b.entry_date).localeCompare(String(a.entry_date))||ordKey(b).localeCompare(ordKey(a)));
+  carry=E.filter(r=>r.entry_date<m+'-01').reduce((t,r)=>t+(r.type==='income'?+r.amount:-r.amount),0);
+  svMonth=0;
+  if(section==='monthly'){const f=savFlowsLocal(m,next);carry+=f.before;svMonth=f.month}
+  budget=budgetOf(section);
+  if(section==='meal'){const ml=mealLocal(m,next);members=ml.members;logs=ml.logs;mealTotal=ml.mealTotal}else{members=[];logs=[];mealTotal=0}
+  render();loadChart(y,mo,next);Sync.stale();
 }
 
 function render(){
@@ -437,7 +814,7 @@ function render(){
     const d=document.createElement('div');d.className='item';
     d.innerHTML='<span class="dot" style="background:'+(inc?'var(--inc)':'var(--exp)')+'"></span><div class="mid"><div></div><small></small></div><span class="amt" style="color:'+(inc?'var(--inc)':'var(--exp)')+'"></span><button class="ic" title="ঠিক করুন">✎</button><button class="ic" title="মুছুন">✕</button>';
     d.querySelector('.mid div').textContent=r.note||r.category||(inc?'আয়':'ব্যয়');
-    d.querySelector('small').textContent=new Date(r.entry_date).toLocaleDateString('bn-BD',{day:'numeric',month:'long'})+(r.category?' • '+r.category:'')+(r.account?' • '+r.account:'')+(+r.meals?' • মিল '+bn(r.meals):'');
+    d.querySelector('small').textContent=new Date(r.entry_date).toLocaleDateString('bn-BD',{day:'numeric',month:'long'})+(r.category?' • '+r.category:'')+(r.account?' • '+r.account:'')+(+r.meals?' • মিল '+bn(r.meals):'')+(r._st&&stLabel[r._st]?' • '+stLabel[r._st]:'');
     d.querySelector('.amt').textContent=(inc?'+':'−')+'৳'+bn(r.amount);
     const [eb,del]=d.querySelectorAll('.ic');
     eb.onclick=()=>{
@@ -446,22 +823,20 @@ function render(){
     };
     del.onclick=async()=>{
       if(!await askC('এই হিসাবটি মুছে ফেলবেন?'))return;
-      const {error,count}=await db.from('entries').delete({count:'exact'}).eq('id',r.id);
-      if(error||!count){toast('মুছতে পারেনি'+(error?': '+error.message:' (অনুমতি নেই)'));return}
-      bust();load();
+      await W.remove('entries',r.id);load();
     };
     list.appendChild(d);
   });
 }
 
-async function loadChart(y,mo,next,my){
-  const sd=new Date(y,mo-6,1);
-  const from=ym(sd.getFullYear(),sd.getMonth()+1)+'-01';
-  const {data}=await db.from('entries').select('type,amount,entry_date').eq('section',section).gte('entry_date',from).lt('entry_date',next);
-  if(my!==seq)return;
+function loadChart(y,mo,next){
   const mon=[];
   for(let i=0;i<6;i++){const d=new Date(y,mo-6+i,1);mon.push({k:ym(d.getFullYear(),d.getMonth()+1),n:d.toLocaleDateString('bn-BD',{month:'short'}),i:0,e:0})}
-  (data||[]).forEach(r=>{const o=mon.find(x=>x.k===r.entry_date.slice(0,7));if(o){r.type==='income'?o.i+=+r.amount:o.e+=+r.amount}});
+  view('entries').forEach(r=>{
+    if(r.section!==section)return;
+    const o=mon.find(x=>x.k===String(r.entry_date).slice(0,7));
+    if(o){r.type==='income'?o.i+=+r.amount:o.e+=+r.amount}
+  });
   const mx=Math.max(1,...mon.map(o=>Math.max(o.i,o.e)));
   $('bars').innerHTML=mon.map(o=>'<div class="bg"><div class="pair"><i style="height:'+(o.i/mx*100)+'%;background:linear-gradient(var(--inc),#12a877)"></i><i style="height:'+(o.e/mx*100)+'%;background:linear-gradient(var(--exp),#e0345f)"></i></div><small>'+o.n+'</small></div>').join('');
 }
@@ -478,14 +853,6 @@ $('csv').onclick=()=>{
 /* Meal members */
 let members=[],logs=[],mealTotal=0;
 $('mdate').value=today();
-async function loadMeals(m,next){
-  const [a,b]=await Promise.all([
-    db.from('members').select('*').order('id'),
-    db.from('meal_logs').select('*').gte('log_date',m+'-01').lt('log_date',next).order('log_date',{ascending:false}).order('id',{ascending:false})
-  ]);
-  const ll=b.data||[];
-  return {members:a.data||[],logs:ll,mealTotal:ll.reduce((t,l)=>t+ +l.meals,0)};
-}
 function renderMem(rate){
   const sel=$('msel'),keep=sel.value;sel.innerHTML='';
   members.forEach(x=>sel.add(new Option(x.name,x.id)));
@@ -500,8 +867,9 @@ function renderMem(rate){
     d.querySelector('small').textContent='মিল '+bn(t);
     d.querySelector('.amt').textContent='৳'+bn(Math.round(t*rate*100)/100);
     d.querySelector('.ic').onclick=async()=>{
+      if(!needOnline())return;
       if(!await askC(x.name+' ও তার সব মিল মুছে ফেলবেন?'))return;
-      await db.from('members').delete().eq('id',x.id);load();
+      await db.from('members').delete().eq('id',x.id);await afterOnline();
     };
     box.appendChild(d);
   });
@@ -514,31 +882,36 @@ function renderMem(rate){
     d.querySelector('.mid div').textContent=mm?mm.name:'—';
     d.querySelector('small').textContent=new Date(l.log_date).toLocaleDateString('bn-BD',{day:'numeric',month:'long'});
     d.querySelector('.amt').textContent=bn(l.meals)+' মিল';
-    d.querySelector('.ic').onclick=async()=>{await db.from('meal_logs').delete().eq('id',l.id);load()};
+    d.querySelector('.ic').onclick=async()=>{if(!needOnline())return;await db.from('meal_logs').delete().eq('id',l.id);await afterOnline()};
     lg.appendChild(d);
   });
 }
 $('madd').onclick=async()=>{
+  if(!needOnline())return;
   const name=$('mname').value.trim();if(!name)return;
   const {error}=await db.from('members').insert({name});
   if(error){$('mmsg').textContent=error.message;return}
-  $('mname').value='';$('mmsg').textContent='';load();
+  $('mname').value='';$('mmsg').textContent='';await afterOnline();
 };
 $('mlog').onclick=async()=>{
+  if(!needOnline())return;
   const id=Number($('msel').value),c=parseFloat($('mcnt').value);
   if(!id){$('mmsg').textContent='আগে মেম্বার যোগ করুন';return}
   if(isNaN(c)||c<0){$('mmsg').textContent='সঠিক মিল সংখ্যা লিখুন';return}
   const {error}=await db.from('meal_logs').insert({member_id:id,meals:c,log_date:$('mdate').value||today()});
   if(error){$('mmsg').textContent=error.message;return}
-  $('mcnt').value='';$('mmsg').textContent='';load();
+  $('mcnt').value='';$('mmsg').textContent='';await afterOnline();
 };
 
 /* Admin: manage users */
 const ADMIN_EMAIL='hisab@admin.com';
 let me=null,isAdmin=false,aedit=null;
 async function checkAdmin(){
-  const {data}=await db.auth.getSession();
-  me=data.session?data.session.user:null;
+  let u=null;
+  if(!offlineSession){const {data}=await db.auth.getSession();u=data.session?data.session.user:null}
+  else u=me;
+  me=u;
+  if(u){try{LS.setItem('hs:lastuser',JSON.stringify({id:u.id,email:u.email,user_metadata:u.user_metadata||{}}))}catch(e){}}
   isAdmin=!!me&&(me.email||'').toLowerCase()===ADMIN_EMAIL;
   $('admp').classList.toggle('hide',!isAdmin);
   $('pem').disabled=isAdmin;
@@ -581,6 +954,7 @@ function aReset(){
 }
 $('acan').onclick=aReset;
 $('acre').onclick=async()=>{
+  if(!needOnline())return;
   const m=$('amsg');m.style.color='var(--exp)';m.textContent='';
   try{
     if(aedit){
@@ -616,6 +990,7 @@ function renderExtra(te){
   });
 }
 $('bset').onclick=async()=>{
+  if(!needOnline())return;
   const v=await askP('এই ট্যাবের মাসিক ব্যয়ের সীমা (টাকা)। খালি রাখলে সীমা বাদ যাবে।',budget||'');
   if(v===null)return;
   const n=parseFloat(v);
@@ -626,7 +1001,7 @@ $('bset').onclick=async()=>{
     if(error){toast('সেভ হয়নি: '+error.message);return}
     budget=n;
   }
-  render();
+  await afterOnline();
 };
 function shiftMonth(d){
   const v=$('month').value;if(!v)return;
@@ -637,7 +1012,7 @@ $('mp').onclick=()=>shiftMonth(-1);
 $('mn').onclick=()=>shiftMonth(1);
 
 /* Low-balance banner (inside app only) */
-function lowTh(){return parseFloat(localStorage.getItem('lb:'+section))||0}
+function lowTh(){return parseFloat(LS.getItem('lb:'+section))||0}
 function checkLow(hand){
   const th=lowTh(),w=$('warn');
   $('ltxt').textContent=th>0?'কম টাকার সতর্কতা: ৳'+bn(th)+'-এর নিচে নামলে':'কম টাকার সতর্কতা: বন্ধ';
@@ -649,7 +1024,7 @@ $('lset').onclick=async()=>{
   const v=await askP('হাতের টাকা কত টাকার নিচে নামলে সতর্ক করব? খালি রাখলে বন্ধ হবে।',lowTh()||'');
   if(v===null)return;
   const n=parseFloat(v);
-  if(n>0)localStorage.setItem('lb:'+section,n);else localStorage.removeItem('lb:'+section);
+  if(n>0)LS.setItem('lb:'+section,n);else LS.removeItem('lb:'+section);
   load();
 };
 
@@ -658,7 +1033,7 @@ const ACC=['হাতে (ক্যাশ)','বিকাশ','নগদ','র�
 const CASH='হাতে (ক্যাশ)';
 const GICONS=['🎯','💻','🚨','🏠','📱','🎓','✈️','💍','🚗','🏥','🎁','🌾'];
 let sav=[],goals=[],svGoal=null,svType='deposit',svEdit=null,custom=[],gIco=GICONS[0],gEdit=null;
-try{custom=JSON.parse(localStorage.getItem('hc:svc')||'[]')}catch(e){}
+try{custom=JSON.parse(LS.getItem('hc:svc')||'[]')}catch(e){}
 $('svdate').value=today();
 const accList=()=>[...new Set([...ACC,...custom,...sav.map(r=>r.account)])];
 const gid=r=>r.goal_id==null?'gen':r.goal_id;
@@ -674,23 +1049,7 @@ const svFlow=()=>sav.reduce((t,r)=>t+(r.type==='withdraw'?+r.amount:-r.amount),0
 function monthlyNet(){let n=0;ovRows.forEach(r=>{if(r.sec==='monthly')n+=+r.inc-+r.exp});return n}
 const mainBal=()=>monthlyNet()+svFlow();
 
-async function loadSav(){
-  let c=null;
-  try{c=JSON.parse(localStorage.getItem('hc:sav')||'null')}catch(e){}
-  try{const o=JSON.parse(localStorage.getItem('hc:ov')||'null');if(o)ovRows=o.rows}catch(e){}
-  if(c&&!Array.isArray(c)){sav=c.sav||[];goals=c.goals||[]}else{sav=[];goals=[]}
-  renderSav();
-  const [r1,r2,ov]=await Promise.all([
-    db.from('savings').select('*').order('entry_date',{ascending:false}).order('id',{ascending:false}),
-    db.from('saving_goals').select('*').order('id'),
-    fetchOv().catch(()=>null)
-  ]);
-  if(section!=='savings')return;
-  if(r1.error){toast('সেভিংস আনা যায়নি: '+r1.error.message);return}
-  if(r2.error)toast('সেভিংসের তালিকা আনা যায়নি: '+r2.error.message+' (Supabase-এ SQL চালিয়েছেন কি?)');
-  sav=r1.data;goals=r2.data||[];if(ov)ovRows=ov;renderSav();
-  try{localStorage.setItem('hc:sav',JSON.stringify({sav,goals}));if(ov)localStorage.setItem('hc:ov',JSON.stringify({rows:ovRows,sav}))}catch(e){}
-}
+function loadSav(){syncGlobals();renderSav();Sync.stale()}
 function fillSvMa(){
   const s=$('svma'),k=s.value||CASH;s.innerHTML='';
   [...new Set([...SPEND_ACC,...custom])].forEach(a=>s.add(new Option(a,a)));
@@ -776,7 +1135,7 @@ function renderGoalDetail(g){
     const d=document.createElement('div');d.className='item';
     d.innerHTML='<span class="dot" style="background:'+(inc?'var(--inc)':'var(--exp)')+'"></span><div class="mid"><div></div><small></small></div><span class="amt" style="color:'+(inc?'var(--inc)':'var(--exp)')+'"></span><button class="ic" title="ঠিক করুন">✎</button><button class="ic" title="মুছুন">✕</button>';
     d.querySelector('.mid div').textContent=r.note||(inc?'সেভিংসে জমা':'সেভিংস থেকে উত্তোলন');
-    d.querySelector('small').textContent=new Date(r.entry_date).toLocaleDateString('bn-BD',{day:'numeric',month:'long',year:'numeric'})+' • '+r.account+' ⇄ '+mainOf(r);
+    d.querySelector('small').textContent=new Date(r.entry_date).toLocaleDateString('bn-BD',{day:'numeric',month:'long',year:'numeric'})+' • '+r.account+' ⇄ '+mainOf(r)+(r._st&&stLabel[r._st]?' • '+stLabel[r._st]:'');
     d.querySelector('.amt').textContent=(inc?'+':'−')+'৳'+bn(r.amount);
     const [eb,del]=d.querySelectorAll('.ic');
     eb.onclick=()=>{
@@ -793,9 +1152,7 @@ function renderGoalDetail(g){
     };
     del.onclick=async()=>{
       if(!await askC('এই হিসাবটি মুছলে মূল ব্যালেন্সও বদলে যাবে। মুছবেন?'))return;
-      const {error,count}=await db.from('savings').delete({count:'exact'}).eq('id',r.id);
-      if(error||!count){toast('মুছতে পারেনি'+(error?': '+error.message:' (অনুমতি নেই)'));return}
-      bust();loadSav();
+      await W.remove('savings',r.id);syncGlobals();renderSav();
     };
     list.appendChild(d);
   });
@@ -811,7 +1168,7 @@ $('sva').onchange=async()=>{
   if($('sva').value!=='__new')return;
   const n=((await askP('নতুন জায়গার নাম (যেমন: ডাচ-বাংলা ব্যাংক)'))||'').trim();
   if(n){
-    if(!accList().includes(n)){custom.push(n);try{localStorage.setItem('hc:svc',JSON.stringify(custom))}catch(e){}}
+    if(!accList().includes(n)){custom.push(n);try{LS.setItem('hc:svc',JSON.stringify(custom))}catch(e){}}
     fillEntryAcc();fillSvMa();fillPlaces(n);$('sva').value=n;
   }else $('sva').selectedIndex=0;
 };
@@ -832,10 +1189,8 @@ $('svsave').onclick=async()=>{
     if(amount>avail+0.001){m.textContent='এই সেভিংসের এই জায়গায় এত টাকা নেই। আছে ৳'+bn(Math.max(avail,0));return}
   }
   const row={goal_id:svGoal==='gen'?null:svGoal,account:acc,main_account:ma,type:svType,amount,note:$('svnote').value.trim(),entry_date:$('svdate').value||today()};
-  const q=svEdit?db.from('savings').update(row).eq('id',svEdit):db.from('savings').insert(row);
-  const {error}=await q;
-  if(error){m.textContent='সেভ হয়নি: '+error.message;return}
-  bust();svReset();fillPlaces();loadSav();
+  if(svEdit)await W.update('savings',svEdit,row);else await W.insert('savings',row);
+  svReset();fillPlaces();syncGlobals();renderSav();
 };
 
 /* savings goals: create / edit / delete */
@@ -854,6 +1209,7 @@ function openGForm(g){
 $('gadd').onclick=()=>{if($('gform').classList.contains('hide')||gEdit!=null)openGForm(null);else $('gform').classList.add('hide')};
 $('gedit').onclick=()=>{const g=goalList().find(x=>x.id===svGoal);if(g&&g.id!=='gen')openGForm(g)};
 $('gsave').onclick=async()=>{
+  if(!needOnline())return;
   const n=$('gname').value.trim(),t=parseFloat($('gtarget').value),m=$('gmsg');
   m.textContent='';
   if(!n){m.textContent='সেভিংসের নাম লিখুন';return}
@@ -861,22 +1217,23 @@ $('gsave').onclick=async()=>{
   const q=gEdit!=null?db.from('saving_goals').update(row).eq('id',gEdit):db.from('saving_goals').insert(row);
   const {error}=await q;
   if(error){m.textContent='সেভ হয়নি: '+error.message;return}
-  $('gform').classList.add('hide');gEdit=null;bust();loadSav();
+  $('gform').classList.add('hide');gEdit=null;await afterOnline();
 };
 $('gdel').onclick=async()=>{
+  if(!needOnline())return;
   const g=goalList().find(x=>x.id===svGoal);if(!g||g.id==='gen')return;
   if(gBal(g.id)>0.004){toast('আগে এই সেভিংসের সব টাকা মূল ব্যালেন্সে তুলে নিন, তারপর মুছুন');return}
   if(!await askC('"'+g.name+'" সেভিংস ও এর লেনদেনের তালিকা মুছবেন?'))return;
   const {error,count}=await db.from('saving_goals').delete({count:'exact'}).eq('id',g.id);
   if(error||!count){toast('মুছতে পারেনি'+(error?': '+error.message:' (অনুমতি নেই)'));return}
-  bust();svGoal=null;loadSav();
+  svGoal=null;await afterOnline();
 };
 
 /* Entry accounts (where money is / was spent from) */
 const SPEND_ACC=['হাতে (ক্যাশ)','বিকাশ','নগদ','রকেট','ব্যাংক','অন্যান্য'];
 function accLabel(){$('acclb').textContent=type==='income'?'কোথায় জমা হলো (আয়)':'কোথা থেকে খরচ করলাম'}
 function fillEntryAcc(){
-  const sel=$('acc'),keep=sel.value||localStorage.getItem('hc:lastacc')||SPEND_ACC[0];
+  const sel=$('acc'),keep=sel.value||LS.getItem('hc:lastacc')||SPEND_ACC[0];
   sel.innerHTML='';
   [...new Set([...SPEND_ACC,...custom])].forEach(a=>sel.add(new Option(a,a)));
   sel.add(new Option('➕ নতুন ধরন যোগ করুন','__new'));
@@ -892,7 +1249,7 @@ $('acc').onchange=async()=>{
   if($('acc').value!=='__new')return;
   const n=(await askP('নতুন অ্যাকাউন্টের নাম (যেমন: ডাচ-বাংলা ব্যাংক)')||'').trim();
   if(n){
-    if(!SPEND_ACC.includes(n)&&!custom.includes(n)){custom.push(n);try{localStorage.setItem('hc:svc',JSON.stringify(custom))}catch(e){}}
+    if(!SPEND_ACC.includes(n)&&!custom.includes(n)){custom.push(n);try{LS.setItem('hc:svc',JSON.stringify(custom))}catch(e){}}
     fillEntryAcc();setAcc(n);
   }else $('acc').value=SPEND_ACC[0];
 };
@@ -900,17 +1257,7 @@ fillEntryAcc();accLabel();
 
 /* Overview: total money + month-by-month */
 let ovRows=[];
-async function loadOv(){
-  let c=null;
-  try{c=JSON.parse(localStorage.getItem('hc:ov')||'null')}catch(e){}
-  if(c){ovRows=c.rows;sav=c.sav;renderOv()}else{ovRows=[];renderOv();$('ovm').innerHTML='<div class="empty">লোড হচ্ছে…</div>'}
-  const [a,b]=await Promise.all([ovSafe(),db.from('savings').select('*')]);
-  if(section!=='overview')return;
-  if(a.error){if(!c)emptyMsg($('ovm'),'ডেটা আনা যায়নি: '+(a.error.message||''));return}
-  ovRows=a.data||[];if(b.data)sav=b.data;
-  renderOv();
-  try{localStorage.setItem('hc:ov',JSON.stringify({rows:ovRows,sav}))}catch(e){}
-}
+function loadOv(){syncGlobals();renderOv();Sync.stale()}
 function renderOv(){
   const mk=(a,b,c,d,cls)=>{
     const e=document.createElement('div');e.className='ovr'+(cls?' '+cls:'');
@@ -949,7 +1296,7 @@ const dispName=()=>(me&&me.user_metadata&&me.user_metadata.name)||(me&&me.email?
 
 function applyTheme(t){
   document.documentElement.dataset.theme=t;
-  try{localStorage.setItem('theme',t)}catch(e){}
+  try{LS.setItem('theme',t)}catch(e){}
   $('thb').textContent=t==='light'?'🌙':'☀️';
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#eef2ff':'#0b1020';
 }
@@ -998,7 +1345,9 @@ document.querySelector('.bnav').onclick=e=>{const b=e.target.closest('button');i
 
 async function boot(){
   await checkAdmin();
-  try{const c=JSON.parse(localStorage.getItem('hc:prof')||'null');if(c)prof=c}catch(e){}
+  loadStore(me.id);
+  renderSyncBar();Sync.run(true);
+  try{const c=JSON.parse(LS.getItem('hc:prof')||'null');if(c)prof=c}catch(e){}
   paintAv();go('home',null,true);
   loadProf();
 }
@@ -1006,12 +1355,12 @@ async function loadProf(){
   const {data}=await db.from('profiles').select('avatar,hidden,custom').maybeSingle();
   if(data){
     prof={avatar:data.avatar||null,hidden:data.hidden||[],custom:data.custom||[]};
-    try{localStorage.setItem('hc:prof',JSON.stringify(prof))}catch(e){}
+    try{LS.setItem('hc:prof',JSON.stringify(prof))}catch(e){}
     paintAv();if(screen==='home')renderHome();
   }
 }
 async function saveSecs(){
-  try{localStorage.setItem('hc:prof',JSON.stringify(prof))}catch(e){}
+  try{LS.setItem('hc:prof',JSON.stringify(prof))}catch(e){}
   const {error}=await db.from('profiles').upsert({user_id:me.id,hidden:prof.hidden,custom:prof.custom},{onConflict:'user_id'});
   if(error)toast('সেভ হয়নি: '+error.message+' (Supabase-এ SQL চালিয়েছেন কি?)');
 }
@@ -1027,43 +1376,9 @@ function totals(){
   const flow=sav.reduce((t,r)=>t+(r.type==='withdraw'?+r.amount:-r.amount),0);
   return {net,main:(net.monthly||0)+flow,sv:-flow,total:all,monthInc:mi,monthExp:me2};
 }
-async function fetchOv(){
-  const r=await db.rpc('overview');
-  if(!r.error&&r.data)return r.data;
-  const out={};let from=0;
-  while(true){
-    const {data,error}=await db.from('entries').select('section,type,amount,account,entry_date').order('id').range(from,from+999);
-    if(error||!data)throw error||new Error('ডেটা পাওয়া যায়নি');
-    data.forEach(e=>{
-      const mon=String(e.entry_date).slice(0,7),ac=e.account||'অনির্দিষ্ট',k=e.section+'|'+ac+'|'+mon;
-      const o=out[k]||(out[k]={sec:e.section,acc:ac,mon,inc:0,exp:0});
-      if(e.type==='income')o.inc+=+e.amount;else o.exp+=+e.amount;
-    });
-    if(data.length<1000)break;from+=1000;
-  }
-  return Object.values(out);
-}
-const ovSafe=()=>fetchOv().then(d=>({data:d,error:null})).catch(e=>({data:null,error:e}));
-async function loadHome(){
-  try{
-    const c=JSON.parse(localStorage.getItem('hc:ov')||'null');
-    if(c){ovRows=c.rows;sav=c.sav}
-    const r=JSON.parse(localStorage.getItem('hc:recent')||'null');if(r)recent=r;
-    renderHome();
-  }catch(e){}
-  const [a,b,r]=await Promise.all([
-    ovSafe(),
-    db.from('savings').select('*'),
-    db.from('entries').select('id,section,type,amount,note,category,account,entry_date,created_at').order('created_at',{ascending:false}).limit(6)
-  ]);
-  if(screen!=='home')return;
-  if(a.error)toast('হিসাব আনা যায়নি: '+(a.error.message||''));
-  if(!a.error){ovRows=a.data||[];if(b.data)sav=b.data;try{localStorage.setItem('hc:ov',JSON.stringify({rows:ovRows,sav}))}catch(e){}}
-  if(r.data){recent=r.data;try{localStorage.setItem('hc:recent',JSON.stringify(recent))}catch(e){}}
-  renderHome();
-}
+function loadHome(){syncGlobals();renderHome();Sync.stale()}
 function renderHome(){
-  const t=totals(),hide=localStorage.getItem('hbal')==='1';
+  const t=totals(),hide=LS.getItem('hbal')==='1';
   const f=v=>hide?'৳ ••••':'৳'+bn(v);
   $('hbal').textContent=f(t.main);$('hspend').textContent=f(t.sv);$('hsav').textContent=f(t.total);
   $('heye').textContent=hide?'🙈':'👁';
@@ -1094,7 +1409,7 @@ function renderHome(){
     rb.appendChild(d);
   });
 }
-$('heye').onclick=()=>{try{localStorage.setItem('hbal',localStorage.getItem('hbal')==='1'?'0':'1')}catch(e){}renderHome()};
+$('heye').onclick=()=>{try{LS.setItem('hbal',LS.getItem('hbal')==='1'?'0':'1')}catch(e){}renderHome()};
 $('sedit').onclick=()=>{editMode=!editMode;renderHome()};
 document.querySelectorAll('#hero').forEach(c=>{
   c.addEventListener('pointermove',e=>{const b=c.getBoundingClientRect(),x=(e.clientX-b.left)/b.width-.5,y=(e.clientY-b.top)/b.height-.5;c.style.transform='perspective(800px) rotateX('+(-y*8)+'deg) rotateY('+(x*8)+'deg)'});
@@ -1117,6 +1432,7 @@ function drawAdd(){
   });
 }
 $('sadd').onclick=async()=>{
+  if(!needOnline())return;
   const n=$('sn').value.trim();
   if(!n){$('smsg').textContent='সেকশনের নাম লিখুন';return}
   $('smsg').textContent='';
@@ -1124,15 +1440,16 @@ $('sadd').onclick=async()=>{
   await saveSecs();$('sn').value='';$('addsec').classList.add('hide');renderHome();
 };
 async function rmSec(x){
+  if(!needOnline())return;
   if(x.k.startsWith('c_')){
     if(!await askC('"'+x.n+'" সেকশন ও এর সব হিসাব মুছে যাবে। ঠিক আছে?'))return;
-    await db.from('entries').delete().eq('section',x.k);bust();
+    await db.from('entries').delete().eq('section',x.k);
     prof.custom=prof.custom.filter(c=>c.k!==x.k);
   }else{
     if(!await askC('"'+x.n+'" সেকশন হোম থেকে সরানো হবে। হিসাব মুছবে না, পরে ফিরিয়ে আনা যাবে।'))return;
     if(!prof.hidden.includes(x.k))prof.hidden.push(x.k);
   }
-  await saveSecs();renderHome();loadHome();
+  await saveSecs();await afterOnline();
 }
 
 /* Profile */
@@ -1148,7 +1465,7 @@ function paintAv(){
 function paintProfile(){
   $('pnm').value=(me&&me.user_metadata&&me.user_metadata.name)||'';
   $('pem').value=me?me.email:'';$('ppw').value='';$('pmsg').textContent='';
-  paintAv();
+  paintAv();paintSec();renderSyncCard();
 }
 function resizeImg(file,max){
   return new Promise((res,rej)=>{
@@ -1166,17 +1483,19 @@ function resizeImg(file,max){
 async function saveAvatar(v){
   const {error}=await db.from('profiles').upsert({user_id:me.id,avatar:v},{onConflict:'user_id'});
   if(error)throw error;
-  prof.avatar=v;try{localStorage.setItem('hc:prof',JSON.stringify(prof))}catch(e){}
+  prof.avatar=v;try{LS.setItem('hc:prof',JSON.stringify(prof))}catch(e){}
   paintAv();
 }
 $('pavbtn').onclick=()=>$('pavf').click();
 $('pavf').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(!needOnline())return;
   const m=$('pmsg');m.style.color='var(--exp)';m.textContent='';
   try{await saveAvatar(await resizeImg(f,256))}catch(x){m.textContent='ছবি সেভ হয়নি: '+(x.message||x)}
 };
 $('pavdel').onclick=async()=>{try{await saveAvatar(null)}catch(x){$('pmsg').textContent=x.message}};
 $('psave').onclick=async()=>{
+  if(!needOnline())return;
   const m=$('pmsg');m.style.color='var(--exp)';m.textContent='';
   const nm=$('pnm').value.trim(),em=$('pem').value.trim(),pw=$('ppw').value;
   try{
@@ -1190,10 +1509,11 @@ $('psave').onclick=async()=>{
 };
 
 /* In-app dialogs (browser confirm/prompt can get blocked) */
-function askBox(msg,withInput,def){
+function askBox(msg,withInput,def,yes,no,secret){
   return new Promise(res=>{
     $('dmsg').textContent=msg;
-    const inp=$('dinp');inp.classList.toggle('hide',!withInput);inp.value=def==null?'':def;
+    const inp=$('dinp');inp.classList.toggle('hide',!withInput);inp.value=def==null?'':def;inp.type=secret?'password':'text';
+    $('dyes').textContent=yes||'ঠিক আছে';$('dno').textContent=no||'বাতিল';
     $('dlg').classList.remove('hide');
     if(withInput)setTimeout(()=>inp.focus(),60);
     const done=v=>{$('dlg').classList.add('hide');$('dyes').onclick=null;$('dno').onclick=null;inp.onkeydown=null;res(v)};
@@ -1206,24 +1526,171 @@ const askC=m=>askBox(m,false);
 const askP=(m,d)=>askBox(m,true,d);
 function toast(m){const t=$('toast');t.textContent=m;t.classList.remove('hide');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.add('hide'),4000)}
 
-/* PWA install */
-let dp=null;
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('inst').classList.remove('hide')});
-$('inst').onclick=async()=>{if(!dp)return;dp.prompt();await dp.userChoice;dp=null;$('inst').classList.add('hide')};
-addEventListener('appinstalled',()=>$('inst').classList.add('hide'));
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
-/* 3D tilt on stat cards */
-document.querySelectorAll('.stat').forEach(c=>{
-  c.addEventListener('pointermove',e=>{
-    const b=c.getBoundingClientRect(),x=(e.clientX-b.left)/b.width-.5,y=(e.clientY-b.top)/b.height-.5;
-    c.style.transform='rotateX('+(-y*14)+'deg) rotateY('+(x*14)+'deg)';
+/* ===== Optional App Lock (pattern / 6-digit PIN / password) ===== */
+const Lock={cfg:null,locked:false,busy:false,hideAt:0,active:Date.now()};
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const unhex=h=>Uint8Array.from(h.match(/../g).map(x=>parseInt(x,16)));
+async function kdf(cred,saltHex,iters){
+  const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(cred),'PBKDF2',false,['deriveBits']);
+  return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:unhex(saltHex),iterations:iters},k,256));
+}
+function loadLock(){try{Lock.cfg=JSON.parse(LS.getItem('hs:lock')||'null')}catch(e){Lock.cfg=null}}
+const lockOn=()=>!!(Lock.cfg&&Lock.cfg.on);
+const saveLock=()=>LS.setItem('hs:lock',JSON.stringify(Lock.cfg));
+async function makeCred(method,cred){
+  const salt=hex(crypto.getRandomValues(new Uint8Array(16))),iters=150000;
+  return {on:true,method,salt,iters,hash:await kdf(method+':'+cred,salt,iters),auto:0,fails:0,until:0};
+}
+function eqSafe(a,b){if(a.length!==b.length)return false;let d=0;for(let i=0;i<a.length;i++)d|=a.charCodeAt(i)^b.charCodeAt(i);return d===0}
+async function checkCred(cred){return eqSafe(await kdf(Lock.cfg.method+':'+cred,Lock.cfg.salt,Lock.cfg.iters),Lock.cfg.hash)}
+async function verifyWithProtection(cred){
+  const now=Date.now();
+  if(now<Lock.cfg.until)return {ok:false,wait:Math.ceil((Lock.cfg.until-now)/1000)};
+  if(await checkCred(cred)){Lock.cfg.fails=0;Lock.cfg.until=0;await saveLock();return {ok:true}}
+  Lock.cfg.fails++;
+  if(Lock.cfg.fails%5===0){const step=Math.min(Lock.cfg.fails/5,6);Lock.cfg.until=now+30000*Math.pow(2,step-1)}
+  await saveLock();
+  return {ok:false,left:5-(Lock.cfg.fails%5),wait:Lock.cfg.until>now?Math.ceil((Lock.cfg.until-now)/1000):0};
+}
+const showLockUI=()=>$('lock').classList.remove('hide');
+const hideLockUI=()=>$('lock').classList.add('hide');
+const mName={pin:'৬ সংখ্যার পিন',pattern:'প্যাটার্ন',password:'পাসওয়ার্ড'};
+const mHint={pin:'৬ সংখ্যার পিন দিন',pattern:'প্যাটার্ন আঁকুন',password:'পাসওয়ার্ড লিখুন'};
+let padBuilt=false;
+function captureCred(method,title,sub,opts){
+  opts=opts||{};
+  return new Promise(res=>{
+    showLockUI();
+    $('lt').textContent=title;$('ls').textContent=sub||'';$('ls').classList.toggle('bad',!!opts.bad);
+    $('lcancel').classList.toggle('hide',!opts.cancel);$('lforgot').classList.toggle('hide',!opts.forgot);
+    ['lpat','lpin','lpw'].forEach(i=>$(i).classList.add('hide'));
+    let fin=false;
+    const done=v=>{if(fin)return;fin=true;$('lcancel').onclick=null;$('lforgot').onclick=null;res(v)};
+    $('lcancel').onclick=()=>done(null);$('lforgot').onclick=()=>done('__forgot__');
+    if(method==='pin'){
+      $('lpin').classList.remove('hide');
+      if(!padBuilt){padBuilt=true;const p=$('ppad');[1,2,3,4,5,6,7,8,9,'',0,'⌫'].forEach(k=>{const b=document.createElement('button');b.textContent=k;b.dataset.k=k;if(k==='')b.style.visibility='hidden';p.appendChild(b)})}
+      let pin='';const dots=[...$('pdots').children];
+      const paint=()=>dots.forEach((d,i)=>d.classList.toggle('on',i<pin.length));paint();
+      $('ppad').onclick=e=>{
+        const b=e.target.closest('button');if(!b||fin)return;const k=b.dataset.k;
+        if(k==='⌫')pin=pin.slice(0,-1);else if(k!==''&&pin.length<6)pin+=k;
+        paint();if(pin.length===6)setTimeout(()=>done(pin),120);
+      };
+    }else if(method==='pattern'){
+      $('lpat').classList.remove('hide');
+      const pb=$('patbox'),ds=[...pb.querySelectorAll('.pd')],svg=$('patsvg');
+      let seq=[],down=false;
+      const center=i=>{const r=ds[i].getBoundingClientRect(),b=pb.getBoundingClientRect();return [r.left+r.width/2-b.left,r.top+r.height/2-b.top]};
+      const draw=cur=>{
+        const pts=seq.map(i=>center(i).join(','));if(cur&&seq.length)pts.push(cur.join(','));
+        svg.innerHTML=seq.length?'<polyline fill="none" stroke="#7c5cff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" points="'+pts.join(' ')+'"/>':'';
+        ds.forEach((d,i)=>d.classList.toggle('on',seq.includes(i)));
+      };
+      const hit=e=>{
+        const el=document.elementFromPoint(e.clientX,e.clientY),d=el&&el.closest?el.closest('.pd'):null;
+        if(d){const i=+d.dataset.i;if(!seq.includes(i))seq.push(i)}
+        const b=pb.getBoundingClientRect();draw([e.clientX-b.left,e.clientY-b.top]);
+      };
+      pb.onpointerdown=e=>{if(fin)return;e.preventDefault();down=true;seq=[];hit(e);try{pb.setPointerCapture(e.pointerId)}catch(x){}};
+      pb.onpointermove=e=>{if(down)hit(e)};
+      const end=()=>{
+        if(!down)return;down=false;draw(null);
+        if(seq.length<4){$('ls').textContent='কমপক্ষে ৪টি ডট যুক্ত করুন';$('ls').classList.add('bad');setTimeout(()=>{seq=[];draw(null)},300);return}
+        const v=seq.join('-');setTimeout(()=>{seq=[];draw(null)},200);done(v);
+      };
+      pb.onpointerup=end;pb.onpointercancel=end;seq=[];draw(null);
+    }else{
+      $('lpw').classList.remove('hide');
+      const inp=$('lpwi');inp.value='';setTimeout(()=>inp.focus(),80);
+      const ok=()=>{if(inp.value)done(inp.value)};
+      $('lpwb').onclick=ok;inp.onkeydown=e=>{if(e.key==='Enter')ok()};
+    }
   });
-  c.addEventListener('pointerleave',()=>c.style.transform='');
-});
-
-db.auth.onAuthStateChange((_e,s)=>{if(!s)show(false)});
-init();
-</script>
-</body>
-</html>
+}
+async function waitOut(){
+  ['lpat','lpin','lpw'].forEach(i=>$(i).classList.add('hide'));$('lforgot').classList.add('hide');$('lcancel').classList.add('hide');showLockUI();
+  for(;;){
+    const w=Math.ceil((Lock.cfg.until-Date.now())/1000);if(w<=0)return;
+    $('lt').textContent='অনেকবার ভুল হয়েছে';$('ls').textContent=bn(w)+' সেকেন্ড পরে আবার চেষ্টা করুন';$('ls').classList.add('bad');
+    await new Promise(r=>setTimeout(r,1000));
+  }
+}
+async function forgotReset(){
+  if(!online()){toast('রিসেট করতে ইন্টারনেট লাগবে');return false}
+  const em=((await askBox('আপনার অ্যাকাউন্টের ইমেইল দিন',true,me&&me.email||''))||'').trim();if(!em)return false;
+  const pw=await askBox('অ্যাকাউন্টের পাসওয়ার্ড দিন (এটা অ্যাপ লকের পাসওয়ার্ড নয়)',true,'','যাচাই করুন','বাতিল',true);if(!pw)return false;
+  const r=await db.auth.signInWithPassword({email:em,password:pw});
+  if(r.error){toast('ইমেইল বা পাসওয়ার্ড ভুল');return false}
+  Lock.cfg=null;await LS.removeItem('hs:lock');return true;
+}
+async function unlockFlow(){
+  if(Lock.busy||!lockOn())return;
+  Lock.busy=true;Lock.locked=true;document.body.classList.add('locked');
+  let msg='',bad=false;
+  try{
+    for(;;){
+      if(!lockOn())break;
+      if(Date.now()<Lock.cfg.until){await waitOut();msg='';bad=false;continue}
+      const cred=await captureCred(Lock.cfg.method,'অ্যাপ লক করা আছে',msg||mHint[Lock.cfg.method],{forgot:true,bad});
+      if(cred==='__forgot__'){if(await forgotReset())break;msg='';bad=false;continue}
+      const r=await verifyWithProtection(cred);
+      if(r.ok)break;
+      bad=true;msg=r.wait?'অনেকবার ভুল হয়েছে। '+bn(r.wait)+' সেকেন্ড পরে চেষ্টা করুন':'ভুল! আর '+bn(r.left)+'বার চেষ্টা করা যাবে';
+    }
+  }finally{Lock.locked=false;Lock.busy=false;document.body.classList.remove('locked');hideLockUI()}
+}
+function lockNow(){if(!lockOn()||Lock.locked)return;Lock.locked=true;document.body.classList.add('locked');unlockFlow()}
+async function setupCred(method){
+  let msg='';
+  for(;;){
+    const a=await captureCred(method,'নতুন '+mName[method],msg||mHint[method],{cancel:true,bad:!!msg});
+    if(a==null)return null;
+    if(method==='password'&&a.length<6){msg='পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে';continue}
+    const b=await captureCred(method,'নিশ্চিত করুন','আবার একই '+mName[method]+' দিন',{cancel:true});
+    if(b==null)return null;
+    if(a!==b){msg='দুইবার একই হয়নি, আবার চেষ্টা করুন';continue}
+    return a;
+  }
+}
+async function verifyCurrent(){
+  let msg='',bad=false;
+  for(;;){
+    if(Date.now()<Lock.cfg.until){toast('অনেকবার ভুল হয়েছে, '+bn(Math.ceil((Lock.cfg.until-Date.now())/1000))+' সেকেন্ড পরে চেষ্টা করুন');return false}
+    const c=await captureCred(Lock.cfg.method,'বর্তমান লক দিন',msg||mHint[Lock.cfg.method],{cancel:true,bad});
+    if(c==null)return false;
+    const r=await verifyWithProtection(c);
+    if(r.ok)return true;
+    bad=true;msg=r.wait?bn(r.wait)+' সেকেন্ড পরে চেষ্টা করুন':'ভুল! আর '+bn(r.left)+'বার চেষ্টা করা যাবে';
+  }
+}
+function paintSec(){
+  const on=lockOn();$('lkon').checked=on;$('lkopts').classList.toggle('hide',!on);
+  if(on){$('lkmethod').value=Lock.cfg.method;$('lkauto').value=String(Lock.cfg.auto||0)}
+}
+$('lkon').onchange=async()=>{
+  if($('lkon').checked){
+    const m=$('lkmethod').value,c=await setupCred(m);hideLockUI();
+    if(c){Lock.cfg=await makeCred(m,c);await saveLock();toast('অ্যাপ লক চালু হয়েছে')}
+  }else{
+    if(lockOn()&&await verifyCurrent()){Lock.cfg=null;await LS.removeItem('hs:lock');toast('অ্যাপ লক বন্ধ হয়েছে')}
+    hideLockUI();
+  }
+  paintSec();
+};
+$('lkchg').onclick=async()=>{
+  if(!lockOn())return;
+  if(!await verifyCurrent()){hideLockUI();return}
+  const m=$('lkmethod').value,c=await setupCred(m);hideLockUI();
+  if(c){const old=Lock.cfg;Lock.cfg=await makeCred(m,c);Lock.cfg.auto=old.auto;await saveLock();toast('লক বদলানো হয়েছে')}
+  paintSec();
+};
+$('lkauto').onchange=()=>{if(lockOn()){Lock.cfg.auto=Number($('lkauto').value);saveLock()}};
+$('lkreset').onclick=async()=>{if(await forgotReset()){toast('অ্যাপ লক রিসেট হয়েছে');paintSec()}};
+document.addEventListener('visibilitychange',()=>{
+  if(!lockOn())return;
+  if(document.hidden){Lock.hideAt=Date.now();$('cover').classList.remove('hide');if(Lock.cfg.auto===0)lockNow()}
+  else{
+    $('cover').classList.add('hide');
+    if(!Lock.locked&&Lock.cfg.
