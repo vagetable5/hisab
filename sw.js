@@ -1,4 +1,4 @@
-const C='hisab-v11',A=['./','index.html','manifest.json','icon-192.png','icon-512.png'];
+const C='hisab-v12',A=['./','index.html','manifest.json','icon-192.png','icon-512.png'];
 const CDN='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(C).then(async c=>{
