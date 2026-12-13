@@ -1,4 +1,4 @@
-const C='hisab-v13',A=['./','index.html','manifest.json','icon-192.png','icon-512.png'];
+const C='hisab-v14',A=['./','index.html','manifest.json','icon-192.png','icon-512.png'];
 const CDN='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(C).then(async c=>{
@@ -19,7 +19,17 @@ self.addEventListener('fetch',e=>{
     e.respondWith(caches.match(CDN).then(m=>m||fetch(r).then(x=>{const cp=x.clone();caches.open(C).then(c=>c.put(CDN,cp));return x})));
     return;
   }
-  if(u.origin!==location.origin||u.pathname.startsWith('/api'))return;
+  if(u.origin!==location.origin||u.pathname.startsWith('/api')||u.pathname==='/reset.html')return;
+  if(r.mode==='navigate'){
+    // network first (so updates show immediately); fall back to the saved copy when offline or very slow
+    e.respondWith(
+      Promise.race([
+        fetch(r).then(x=>{if(x.ok){const cp=x.clone();caches.open(C).then(c=>c.put('index.html',cp))}return x}),
+        new Promise((_,rej)=>setTimeout(rej,4000))
+      ]).catch(()=>caches.match('index.html').then(m=>m||caches.match('./')))
+    );
+    return;
+  }
   e.respondWith(caches.match(r,{ignoreSearch:true}).then(m=>{
     const net=fetch(r).then(x=>{if(x.ok){const cp=x.clone();caches.open(C).then(c=>c.put(r,cp))}return x}).catch(()=>m);
     return m||net;
