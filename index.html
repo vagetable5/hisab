@@ -13,7 +13,8 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 (function(){
-  var errs=[];
+  var errs=[];window.APP_VER='v14-2026-12-13';var crumbs=[];
+  window.__bcAdd=function(m){crumbs.push(m+'@'+Math.round(performance.now()))};window.__bcAdd('page-start');
   window.addEventListener('error',function(e){errs.push((e.message||'error')+(e.lineno?' (লাইন '+e.lineno+')':''))});
   window.addEventListener('unhandledrejection',function(e){errs.push('promise: '+((e.reason&&e.reason.message)||e.reason))});
   function vis(id){var x=document.getElementById(id);return !!x&&x.className.indexOf('hide')<0}
@@ -23,8 +24,9 @@
     var d=document.createElement('div');
     d.id='wd';
     d.style.cssText='position:fixed;left:0;right:0;top:0;bottom:0;z-index:999;background:#0b1020;color:#eef1ff;display:flex;align-items:center;justify-content:center;padding:24px;font-family:system-ui,sans-serif;text-align:center';
-    d.innerHTML='<div style="max-width:340px"><div style="font-size:2.4rem">⚠️</div><h2 style="margin:8px 0">অ্যাপ লোড হতে সমস্যা হচ্ছে</h2><p style="color:#9aa3c7;line-height:1.6">পুরনো ক্যাশ বা অসম্পূর্ণ ফাইলের কারণে এমন হতে পারে। নিচের বাটন চাপলে শুধু অ্যাপের ক্যাশ পরিষ্কার হবে। আপনার হিসাব ও সিঙ্ক বাকি লেনদেন মুছবে না।</p><pre id="wd-err" style="white-space:pre-wrap;text-align:left;background:#ffffff14;border-radius:12px;padding:10px;font-size:.78rem;color:#ffb3c1"></pre><button id="wd-fix" style="width:100%;padding:14px;border:0;border-radius:14px;background:#7c5cff;color:#fff;font-size:1rem;font-weight:700">ক্যাশ পরিষ্কার করে আবার চেষ্টা করুন</button></div>';
+    d.innerHTML='<div style="max-width:340px"><div style="font-size:2.4rem">⚠️</div><h2 style="margin:8px 0">অ্যাপ লোড হতে সমস্যা হচ্ছে</h2><p style="color:#9aa3c7;line-height:1.6">পুরনো ক্যাশ বা অসম্পূর্ণ ফাইলের কারণে এমন হতে পারে। নিচের বাটন চাপলে শুধু অ্যাপের ক্যাশ পরিষ্কার হবে। আপনার হিসাব ও সিঙ্ক বাকি লেনদেন মুছবে না।</p><div style="color:#9aa3c7;font-size:.78rem;margin-bottom:8px" id="wd-ver"></div><pre id="wd-err" style="white-space:pre-wrap;text-align:left;background:#ffffff14;border-radius:12px;padding:10px;font-size:.78rem;color:#ffb3c1"></pre><button id="wd-fix" style="width:100%;padding:14px;border:0;border-radius:14px;background:#7c5cff;color:#fff;font-size:1rem;font-weight:700">ক্যাশ পরিষ্কার করে আবার চেষ্টা করুন</button><a href="/reset.html" style="display:block;margin-top:12px;color:#9aa3c7">অথবা রিসেট পেজ খুলুন</a></div>';
     document.body.appendChild(d);
+    document.getElementById('wd-ver').textContent='সংস্করণ: '+window.APP_VER+' • ধাপ: '+(crumbs.join(' → ')||'কিছুই চলেনি');
     document.getElementById('wd-err').textContent=errs.slice(0,3).join('\n')||'কোনো এরর ধরা পড়েনি (ইন্টারনেট বা ক্যাশের সমস্যা হতে পারে)';
     document.getElementById('wd-fix').onclick=function(){
       document.getElementById('wd-fix').textContent='পরিষ্কার হচ্ছে…';
@@ -295,6 +297,7 @@ input:focus,select:focus{border-color:var(--acc);box-shadow:0 0 0 3px #7c5cff44}
       <div id="oplist"></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="out" id="syncnow">এখনই সিঙ্ক করুন</button><button class="out" id="syncretry">ব্যর্থগুলো আবার চেষ্টা</button></div>
       <small class="fl" id="vaultnote"></small>
+      <small class="fl" id="verline"></small>
     </div>
     <div class="glass form" id="seccard">
       <h3 style="font-size:.95rem;font-weight:600">নিরাপত্তা ও গোপনীয়তা</h3>
@@ -336,6 +339,8 @@ input:focus,select:focus{border-color:var(--acc);box-shadow:0 0 0 3px #7c5cff44}
 <script>
 if(!window.supabase){document.getElementById('login').classList.remove('hide');document.getElementById('lmsg').textContent='ইন্টারনেট সংযোগ নেই, একটু পরে আবার চেষ্টা করুন';throw new Error('no supabase')}
 /* ===== Secure local vault: IndexedDB + AES-GCM (financial data is never stored as plain text in localStorage) ===== */
+const crumb=m=>{try{window.__bcAdd&&window.__bcAdd(m)}catch(e){}};
+crumb('script-start');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const withTimeout=(p,ms,fb)=>Promise.race([Promise.resolve(p),sleep(ms).then(()=>fb)]);
 const Vault=(()=>{
@@ -661,6 +666,7 @@ async function resolveConflict(o){
 function renderSyncCard(){
   const i=syncInfo();
   $('syncline').textContent=$('syncbar').textContent;
+  $('verline').textContent='অ্যাপ সংস্করণ: '+(window.APP_VER||'?');
   $('vaultnote').textContent=Vault.mode==='secure'?'অফলাইন ডেটা এই ফোনে এনক্রিপ্ট করে রাখা হয়। ব্রাউজার/অ্যাপের ডেটা মুছে ফেললে সিঙ্ক না হওয়া লেনদেন হারিয়ে যাবে।':'⚠ এই ব্রাউজারে নিরাপদ অফলাইন সংরক্ষণ চালু নেই। অ্যাপ বন্ধ করলে সিঙ্ক না হওয়া লেনদেন হারাতে পারে।';
   const box=$('oplist');box.innerHTML='';
   const ops=myQ().filter(o=>o.status!=='done');
@@ -759,6 +765,7 @@ async function init(){
   show(!!sess);
 }
 function show(ok){
+  crumb('show:'+ok);
   $('login').classList.toggle('hide',ok);
   $('app').classList.toggle('hide',!ok);
   if(ok){boot()}
@@ -872,7 +879,7 @@ function loadChart(y,mo,next){
 
 $('csv').onclick=()=>{
   if(!rows.length){toast('এই মাসে কোনো হিসাব নেই');return}
-  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
   const lines=[['তারিখ','ধরন','ক্যাটাগরি','অ্যাকাউন্ট','বিবরণ','টাকা','মিল'].map(q).join(',')].concat(rows.map(r=>[r.entry_date,r.type==='income'?'আয়':'ব্যয়',r.category,r.account,r.note,r.amount,r.meals||0].map(q).join(',')));
   const blob=new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv;charset=utf-8'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='hisab-'+section+'-'+$('month').value+'.csv';a.click();
@@ -1373,11 +1380,12 @@ $('hav').onclick=()=>go('prof');
 document.querySelector('.bnav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.n)};
 
 async function boot(){
-  await checkAdmin();
+  crumb('boot-start');
+  await checkAdmin();crumb('admin-checked');
   loadStore(me.id);
   renderSyncBar();Sync.run(true);
   try{const c=JSON.parse(LS.getItem('hc:prof')||'null');if(c)prof=c}catch(e){}
-  paintAv();go('home',null,true);
+  paintAv();go('home',null,true);crumb('home-shown');
   loadProf();
 }
 async function loadProf(){
@@ -1649,117 +1657,4 @@ async function waitOut(){
 async function forgotReset(){
   if(!online()){toast('রিসেট করতে ইন্টারনেট লাগবে');return false}
   const em=((await askBox('আপনার অ্যাকাউন্টের ইমেইল দিন',true,me&&me.email||''))||'').trim();if(!em)return false;
-  const pw=await askBox('অ্যাকাউন্টের পাসওয়ার্ড দিন (এটা অ্যাপ লকের পাসওয়ার্ড নয়)',true,'','যাচাই করুন','বাতিল',true);if(!pw)return false;
-  const r=await db.auth.signInWithPassword({email:em,password:pw});
-  if(r.error){toast('ইমেইল বা পাসওয়ার্ড ভুল');return false}
-  Lock.cfg=null;await LS.removeItem('hs:lock');return true;
-}
-async function unlockFlow(){
-  if(Lock.busy||!lockOn())return;
-  Lock.busy=true;Lock.locked=true;document.body.classList.add('locked');
-  let msg='',bad=false;
-  try{
-    for(;;){
-      if(!lockOn())break;
-      if(Date.now()<Lock.cfg.until){await waitOut();msg='';bad=false;continue}
-      const cred=await captureCred(Lock.cfg.method,'অ্যাপ লক করা আছে',msg||mHint[Lock.cfg.method],{forgot:true,bad});
-      if(cred==='__forgot__'){if(await forgotReset())break;msg='';bad=false;continue}
-      const r=await verifyWithProtection(cred);
-      if(r.ok)break;
-      bad=true;msg=r.wait?'অনেকবার ভুল হয়েছে। '+bn(r.wait)+' সেকেন্ড পরে চেষ্টা করুন':'ভুল! আর '+bn(r.left)+'বার চেষ্টা করা যাবে';
-    }
-  }finally{Lock.locked=false;Lock.busy=false;document.body.classList.remove('locked');hideLockUI()}
-}
-function lockNow(){if(!lockOn()||Lock.locked)return;Lock.locked=true;document.body.classList.add('locked');unlockFlow()}
-async function setupCred(method){
-  let msg='';
-  for(;;){
-    const a=await captureCred(method,'নতুন '+mName[method],msg||mHint[method],{cancel:true,bad:!!msg});
-    if(a==null)return null;
-    if(method==='password'&&a.length<6){msg='পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে';continue}
-    const b=await captureCred(method,'নিশ্চিত করুন','আবার একই '+mName[method]+' দিন',{cancel:true});
-    if(b==null)return null;
-    if(a!==b){msg='দুইবার একই হয়নি, আবার চেষ্টা করুন';continue}
-    return a;
-  }
-}
-async function verifyCurrent(){
-  let msg='',bad=false;
-  for(;;){
-    if(Date.now()<Lock.cfg.until){toast('অনেকবার ভুল হয়েছে, '+bn(Math.ceil((Lock.cfg.until-Date.now())/1000))+' সেকেন্ড পরে চেষ্টা করুন');return false}
-    const c=await captureCred(Lock.cfg.method,'বর্তমান লক দিন',msg||mHint[Lock.cfg.method],{cancel:true,bad});
-    if(c==null)return false;
-    const r=await verifyWithProtection(c);
-    if(r.ok)return true;
-    bad=true;msg=r.wait?bn(r.wait)+' সেকেন্ড পরে চেষ্টা করুন':'ভুল! আর '+bn(r.left)+'বার চেষ্টা করা যাবে';
-  }
-}
-function paintSec(){
-  const on=lockOn();$('lkon').checked=on;$('lkopts').classList.toggle('hide',!on);
-  if(on){$('lkmethod').value=Lock.cfg.method;$('lkauto').value=String(Lock.cfg.auto||0)}
-}
-$('lkon').onchange=async()=>{
-  if($('lkon').checked){
-    const m=$('lkmethod').value,c=await setupCred(m);hideLockUI();
-    if(c){Lock.cfg=await makeCred(m,c);await saveLock();toast('অ্যাপ লক চালু হয়েছে')}
-  }else{
-    if(lockOn()&&await verifyCurrent()){Lock.cfg=null;await LS.removeItem('hs:lock');toast('অ্যাপ লক বন্ধ হয়েছে')}
-    hideLockUI();
-  }
-  paintSec();
-};
-$('lkchg').onclick=async()=>{
-  if(!lockOn())return;
-  if(!await verifyCurrent()){hideLockUI();return}
-  const m=$('lkmethod').value,c=await setupCred(m);hideLockUI();
-  if(c){const old=Lock.cfg;Lock.cfg=await makeCred(m,c);Lock.cfg.auto=old.auto;await saveLock();toast('লক বদলানো হয়েছে')}
-  paintSec();
-};
-$('lkauto').onchange=()=>{if(lockOn()){Lock.cfg.auto=Number($('lkauto').value);saveLock()}};
-$('lkreset').onclick=async()=>{if(await forgotReset()){toast('অ্যাপ লক রিসেট হয়েছে');paintSec()}};
-document.addEventListener('visibilitychange',()=>{
-  if(!lockOn())return;
-  if(document.hidden){Lock.hideAt=Date.now();$('cover').classList.remove('hide');if(Lock.cfg.auto===0)lockNow()}
-  else{
-    $('cover').classList.add('hide');
-    if(!Lock.locked&&Lock.cfg.auto>0&&Date.now()-Lock.hideAt>=Lock.cfg.auto*60000)lockNow();
-  }
-});
-['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,()=>{Lock.active=Date.now()},{passive:true}));
-setInterval(()=>{if(lockOn()&&!Lock.locked&&!document.hidden&&Lock.cfg.auto>0&&Date.now()-Lock.active>=Lock.cfg.auto*60000)lockNow()},5000);
-
-async function startApp(){
-  try{
-    await withTimeout(Vault.ready,6000);
-    loadLock();
-    try{custom=JSON.parse(LS.getItem('hc:svc')||'[]')}catch(e){custom=[]}
-    fillEntryAcc();
-    if(lockOn())await unlockFlow();
-    await init();
-  }catch(e){
-    console.error('startApp failed',e);
-    show(false);
-  }
-}
-
-/* PWA install */
-let dp=null;
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('inst').classList.remove('hide')});
-$('inst').onclick=async()=>{if(!dp)return;dp.prompt();await dp.userChoice;dp=null;$('inst').classList.add('hide')};
-addEventListener('appinstalled',()=>$('inst').classList.add('hide'));
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-
-/* 3D tilt on stat cards */
-document.querySelectorAll('.stat').forEach(c=>{
-  c.addEventListener('pointermove',e=>{
-    const b=c.getBoundingClientRect(),x=(e.clientX-b.left)/b.width-.5,y=(e.clientY-b.top)/b.height-.5;
-    c.style.transform='rotateX('+(-y*14)+'deg) rotateY('+(x*14)+'deg)';
-  });
-  c.addEventListener('pointerleave',()=>c.style.transform='');
-});
-
-db.auth.onAuthStateChange((_e,s)=>{if(!s&&!offlineSession)show(false)});
-startApp();
-</script>
-</body>
-</html>
+  const pw=await askBox('অ্যাকাউন্টের পাসওয়ার্ড দিন (এটা অ্যাপ লকের পাসওয়ার্ড নয়)',true,'','যাচাই করুন','বাতিল',true);if(!pw)r
