@@ -1,4 +1,26 @@
-const { phoneLabel } = require('./_ids');
+// mobile number <-> login id (kept inside this file so no other file is needed)
+const DOM = 'phone.hisab.app';
+function normPhone(v) {
+  let d = String(v || '').replace(/[\s\-().]/g, '').replace(/[০-৯]/g, c => '০১২৩৪৫৬৭৮৯'.indexOf(c));
+  if (d.startsWith('+')) d = d.slice(1);
+  if (!/^\d{10,15}$/.test(d)) return null;
+  if (d.startsWith('880')) return d;
+  if (d.startsWith('0')) return '880' + d.slice(1);
+  if (/^1\d{9}$/.test(d)) return '880' + d;
+  return d;
+}
+function idToEmail(v) {
+  v = String(v || '').trim();
+  if (v.includes('@')) return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v) ? v.toLowerCase() : null;
+  const p = normPhone(v);
+  return p ? p + '@' + DOM : null;
+}
+function phoneLabel(email) {
+  const e = String(email || '');
+  if (!e.endsWith('@' + DOM)) return '';
+  const d = e.split('@')[0];
+  return d.startsWith('880') ? '0' + d.slice(3) : d;
+}
 const URL_ = process.env.SUPABASE_URL || 'https://bnjyohrpvwtxdsbagktt.supabase.co';
 const PUB = process.env.SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_tKo90rKlwMian14wYuBvXw_JgpQs-u4';
 const SECRET = process.env.SUPABASE_SERVICE_ROLE_KEY;
